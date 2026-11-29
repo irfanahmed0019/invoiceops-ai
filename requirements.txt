@@ -1,0 +1,13 @@
+# Minimal runtime + test dependencies. Version floors only; the previous file
+# was a full pip freeze with versions that do not exist on PyPI
+# (e.g. annotated-doc==0.0.7, pymupdf==2.2, pymupdf4llm==2.2).
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9
+python-dotenv>=1.0
+pydantic>=2.6
+pymupdf>=1.24
+rapidocr-onnxruntime>=1.3
+sarvamai>=0.1.50
+httpx>=0.27
+pytest>=8
