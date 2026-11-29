@@ -26,4 +26,4 @@ Included: app/, tests/, evaluation/, docs/, the synthetic evaluation PDFs stored
 Left out on purpose: `.env` and any keys; the original `samples/` folder (it may hold real invoices); the root-level manual scripts (`test_*.py`, `sarvam_test.py`) that read those samples or call providers; the unfinished Gemini test.
 
 ## Verification status (see docs/TEST_RECORD.md)
-`pytest tests` passed 24/24 on a clean install, with the AI call stubbed. Real AI extraction was seen working on one synthetic invoice before the fixes (2 live calls); it was not re-run after the fixes. The 10-document evaluation in evaluation/evaluation_report.json (90/90) was not re-run by the tester. Real multi-page extraction is unverified.
+`pytest tests` passed 42/42 (24 original + 18 added in round 2) on a clean install, with the AI call stubbed or faked; see docs/TEST_RECORD.md. Real AI extraction was seen working on one synthetic invoice before the fixes (2 live calls); it was not re-run after the fixes. The 10-document evaluation in evaluation/evaluation_report.json (90/90) was not re-run by the tester. Real multi-page extraction is unverified.
