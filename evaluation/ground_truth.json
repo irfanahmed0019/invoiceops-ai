@@ -1,0 +1,402 @@
+{
+  "eval_01_clean_modern.pdf": {
+    "invoice_number": {
+      "value": "EV-2026-1001",
+      "status": "extracted"
+    },
+    "invoice_date": {
+      "value": "2026-10-02",
+      "status": "extracted"
+    },
+    "vendor_name": {
+      "value": "BluePeak Technologies",
+      "status": "extracted"
+    },
+    "customer_name": {
+      "value": "Harbor Learning Hub",
+      "status": "extracted"
+    },
+    "subtotal": {
+      "value": "12500.00",
+      "status": "extracted"
+    },
+    "tax": {
+      "value": "2250.00",
+      "status": "extracted"
+    },
+    "total": {
+      "value": "14750.00",
+      "status": "extracted"
+    },
+    "currency": {
+      "value": "INR",
+      "status": "extracted"
+    },
+    "due_date": {
+      "value": "2026-11-01",
+      "status": "extracted"
+    },
+    "notes": "Complete standard invoice",
+    "layout": "modern"
+  },
+  "eval_02_compact.pdf": {
+    "invoice_number": {
+      "value": "EV-2026-1002",
+      "status": "extracted"
+    },
+    "invoice_date": {
+      "value": "2026-10-05",
+      "status": "extracted"
+    },
+    "vendor_name": {
+      "value": "Maple Office Mart",
+      "status": "extracted"
+    },
+    "customer_name": {
+      "value": "Northstar Training Centre",
+      "status": "extracted"
+    },
+    "subtotal": {
+      "value": "4800.00",
+      "status": "extracted"
+    },
+    "tax": {
+      "value": "864.00",
+      "status": "extracted"
+    },
+    "total": {
+      "value": "5664.00",
+      "status": "extracted"
+    },
+    "currency": {
+      "value": "INR",
+      "status": "extracted"
+    },
+    "due_date": {
+      "value": null,
+      "status": "missing"
+    },
+    "notes": "Due date intentionally missing",
+    "layout": "compact"
+  },
+  "eval_03_missing_vendor.pdf": {
+    "invoice_number": {
+      "value": "EV-2026-1003",
+      "status": "extracted"
+    },
+    "invoice_date": {
+      "value": "2026-10-08",
+      "status": "extracted"
+    },
+    "vendor_name": {
+      "value": null,
+      "status": "missing"
+    },
+    "customer_name": {
+      "value": "Cedar Skills Academy",
+      "status": "extracted"
+    },
+    "subtotal": {
+      "value": "3200.00",
+      "status": "extracted"
+    },
+    "tax": {
+      "value": "576.00",
+      "status": "extracted"
+    },
+    "total": {
+      "value": "3776.00",
+      "status": "extracted"
+    },
+    "currency": {
+      "value": "INR",
+      "status": "extracted"
+    },
+    "due_date": {
+      "value": "2026-11-07",
+      "status": "extracted"
+    },
+    "notes": "Vendor intentionally omitted",
+    "layout": "minimal"
+  },
+  "eval_04_missing_tax.pdf": {
+    "invoice_number": {
+      "value": "EV-2026-1004",
+      "status": "extracted"
+    },
+    "invoice_date": {
+      "value": "2026-10-11",
+      "status": "extracted"
+    },
+    "vendor_name": {
+      "value": "Riverbend Stationers",
+      "status": "extracted"
+    },
+    "customer_name": {
+      "value": "Greenfield Study Centre",
+      "status": "extracted"
+    },
+    "subtotal": {
+      "value": "7150.00",
+      "status": "extracted"
+    },
+    "tax": {
+      "value": null,
+      "status": "missing"
+    },
+    "total": {
+      "value": "8437.00",
+      "status": "extracted"
+    },
+    "currency": {
+      "value": "INR",
+      "status": "extracted"
+    },
+    "due_date": {
+      "value": null,
+      "status": "missing"
+    },
+    "notes": "Tax and due date intentionally omitted",
+    "layout": "boxed"
+  },
+  "eval_05_discount_taxable_value.pdf": {
+    "invoice_number": {
+      "value": "EV-2026-1005",
+      "status": "extracted"
+    },
+    "invoice_date": {
+      "value": "2026-10-14",
+      "status": "extracted"
+    },
+    "vendor_name": {
+      "value": "Cedar Office Mart",
+      "status": "extracted"
+    },
+    "customer_name": {
+      "value": "Harborview Training Centre",
+      "status": "extracted"
+    },
+    "subtotal": {
+      "value": "3314.29",
+      "status": "extracted"
+    },
+    "tax": {
+      "value": "596.57",
+      "status": "extracted"
+    },
+    "total": {
+      "value": "3910.86",
+      "status": "extracted"
+    },
+    "currency": {
+      "value": "INR",
+      "status": "extracted"
+    },
+    "due_date": {
+      "value": "2026-10-29",
+      "status": "extracted"
+    },
+    "notes": "Gross, discount and taxable value layout",
+    "layout": "gst"
+  },
+  "eval_06_usd_layout.pdf": {
+    "invoice_number": {
+      "value": "US-88421",
+      "status": "extracted"
+    },
+    "invoice_date": {
+      "value": "2026-10-18",
+      "status": "extracted"
+    },
+    "vendor_name": {
+      "value": "Pinecone Design Studio",
+      "status": "extracted"
+    },
+    "customer_name": {
+      "value": "Atlas Retail Group",
+      "status": "extracted"
+    },
+    "subtotal": {
+      "value": "1250.00",
+      "status": "extracted"
+    },
+    "tax": {
+      "value": "100.00",
+      "status": "extracted"
+    },
+    "total": {
+      "value": "1350.00",
+      "status": "extracted"
+    },
+    "currency": {
+      "value": "USD",
+      "status": "extracted"
+    },
+    "due_date": {
+      "value": "2026-11-17",
+      "status": "extracted"
+    },
+    "notes": "USD currency and two-column layout",
+    "layout": "two_column"
+  },
+  "eval_07_ambiguous_date.pdf": {
+    "invoice_number": {
+      "value": "EV-2026-1007",
+      "status": "extracted"
+    },
+    "invoice_date": {
+      "value": null,
+      "status": "ambiguous"
+    },
+    "vendor_name": {
+      "value": "Summit Electrical Supplies",
+      "status": "extracted"
+    },
+    "customer_name": {
+      "value": "Metro Technical Institute",
+      "status": "extracted"
+    },
+    "subtotal": {
+      "value": "2500.00",
+      "status": "extracted"
+    },
+    "tax": {
+      "value": "450.00",
+      "status": "extracted"
+    },
+    "total": {
+      "value": "2950.00",
+      "status": "extracted"
+    },
+    "currency": {
+      "value": "INR",
+      "status": "extracted"
+    },
+    "due_date": {
+      "value": null,
+      "status": "missing"
+    },
+    "notes": "Conflicting dates: 10/11/2026 and 11/10/2026",
+    "layout": "ambiguous"
+  },
+  "eval_08_multi_tax.pdf": {
+    "invoice_number": {
+      "value": "EV-2026-1008",
+      "status": "extracted"
+    },
+    "invoice_date": {
+      "value": "2026-10-22",
+      "status": "extracted"
+    },
+    "vendor_name": {
+      "value": "Coastal Learning Supplies",
+      "status": "extracted"
+    },
+    "customer_name": {
+      "value": "BrightPath Polytechnic",
+      "status": "extracted"
+    },
+    "subtotal": {
+      "value": "10000.00",
+      "status": "extracted"
+    },
+    "tax": {
+      "value": "1800.00",
+      "status": "extracted"
+    },
+    "total": {
+      "value": "11800.00",
+      "status": "extracted"
+    },
+    "currency": {
+      "value": "INR",
+      "status": "extracted"
+    },
+    "due_date": {
+      "value": "2026-11-21",
+      "status": "extracted"
+    },
+    "notes": "Separate CGST and SGST components",
+    "layout": "gst"
+  },
+  "eval_09_scanned_invoice.pdf": {
+    "invoice_number": {
+      "value": "SC-2026-1009",
+      "status": "extracted"
+    },
+    "invoice_date": {
+      "value": "2026-10-25",
+      "status": "extracted"
+    },
+    "vendor_name": {
+      "value": "Oakline Computer House",
+      "status": "extracted"
+    },
+    "customer_name": {
+      "value": "Westbridge Learning Centre",
+      "status": "extracted"
+    },
+    "subtotal": {
+      "value": "6400.00",
+      "status": "extracted"
+    },
+    "tax": {
+      "value": "1152.00",
+      "status": "extracted"
+    },
+    "total": {
+      "value": "7552.00",
+      "status": "extracted"
+    },
+    "currency": {
+      "value": "INR",
+      "status": "extracted"
+    },
+    "due_date": {
+      "value": "2026-11-09",
+      "status": "extracted"
+    },
+    "notes": "Image-based scanned invoice",
+    "layout": "scanned"
+  },
+  "eval_10_scanned_missing_fields.pdf": {
+    "invoice_number": {
+      "value": "SC-2026-1010",
+      "status": "extracted"
+    },
+    "invoice_date": {
+      "value": "2026-10-28",
+      "status": "extracted"
+    },
+    "vendor_name": {
+      "value": "Willow Stationery",
+      "status": "extracted"
+    },
+    "customer_name": {
+      "value": "Pioneer Coaching Centre",
+      "status": "extracted"
+    },
+    "subtotal": {
+      "value": "1800.00",
+      "status": "extracted"
+    },
+    "tax": {
+      "value": "324.00",
+      "status": "extracted"
+    },
+    "total": {
+      "value": "2124.00",
+      "status": "extracted"
+    },
+    "currency": {
+      "value": "INR",
+      "status": "extracted"
+    },
+    "due_date": {
+      "value": null,
+      "status": "missing"
+    },
+    "notes": "Scanned invoice; due date missing",
+    "layout": "scanned"
+  }
+}
