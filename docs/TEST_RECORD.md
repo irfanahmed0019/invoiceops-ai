@@ -22,6 +22,18 @@ API (live uvicorn, curl, dummy key, no provider calls): root 200; .txt 415; fake
 Valid PDF 200: only verified with a REAL provider call BEFORE the fixes (original code). After the fixes it was only run with a stubbed LLM (plumbing only). Not re-run live.
 Automated: `pytest tests` = 24 passed (clean venv, no API key set).
 
+## Round 2 (offline, 29 Nov 2026 evening): AI-reply handling and page mapping
+Method: fake Sarvam client / stubbed LLM, no provider calls, no cost. `pytest tests` = 42 passed (SARVAM_API_KEY unset).
+| # | Finding | Fix |
+|---|---|---|
+| 8 | Malformed/empty/wrong-shape AI reply was a ValueError, so the API returned 422 (blamed the user) and the message could include parser text | New LLMResponseError; API returns 502 with a generic message, nothing from the invoice in the response |
+| 9 | Reply wrapped as unclosed ```json fence, fence without newline, or prose around the JSON failed to parse | Parser takes the first `{` to the last `}` |
+| 10 | Provider exceptions (network, auth) surfaced as 500 | Wrapped into the same 502 path |
+| 11 | Pages before the first invoice header were silently dropped from output | Response now lists `unassigned_pages` |
+| 12 | app/config.py raised if GEMINI_API_KEY was missing (module unused) | Made optional |
+Also now covered: password-protected PDF -> 422; scanned PDFs through the API (real OCR, stubbed LLM); evidence page mapping across invoices incl. out-of-range page numbers.
+Still needs real Sarvam calls (not run): live extraction accuracy after fixes, the 10-document evaluation, real multi-page behaviour, model reply formats beyond the shapes above, provider timeouts/rate limits (the client call has no timeout or retry setting), billing.
+
 ## Still unverified
 Real extraction after the fixes (needs Sarvam credits). Real multi-page extraction (splitter verified with stubbed LLM). 10-document 90/90 evaluation (only your earlier report; not re-run by me). Incorrect-value handling by the LLM itself. Full Swagger valid-upload demo. Sarvam billing impact.
 Not changed: app/config.py still requires GEMINI_API_KEY (unused by the API path); root-level test_*.py scripts call providers; samples/ contains files that may be real invoices (SALAB CYCLE 2.pdf, invoice.pdf), remove before sharing.
