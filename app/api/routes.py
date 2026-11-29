@@ -4,6 +4,7 @@ from tempfile import NamedTemporaryFile
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
 
+from app.extraction.llm_extractor import LLMResponseError
 from app.services.document_processor import process_document
 
 logger = logging.getLogger("invoiceops.api")
@@ -21,6 +22,7 @@ MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
         413: {"description": "File is larger than 10 MB."},
         415: {"description": "Only .pdf files are supported."},
         422: {"description": "Corrupted, empty or unreadable PDF, or missing file."},
+        502: {"description": "AI provider failed or returned an unusable reply."},
         500: {"description": "Unexpected processing error."},
     },
 )
@@ -76,6 +78,10 @@ async def extract_invoice(file: UploadFile = File(...)):
             result["total_invoices"],
         )
         return result
+
+    except LLMResponseError as exc:
+        logger.error("AI step failed (502): %s", exc)
+        raise HTTPException(status_code=502, detail="The AI extraction step failed. Try again later.")
 
     except ValueError as exc:
         logger.warning("Rejected (422): %s", exc)
