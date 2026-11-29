@@ -20,17 +20,50 @@ if not api_key:
 client = SarvamAI(api_subscription_key=api_key)
 
 
+# Bounded wait for the provider. Configurable; the SDK default would wait much longer.
+LLM_TIMEOUT_SECONDS = int(os.getenv("SARVAM_TIMEOUT_SECONDS", "60"))
+# The SDK retries 429/408/409/5xx twice by default. Every retry is another paid call,
+# so retries are off. A failed request is reported once and the caller decides.
+LLM_MAX_RETRIES = 0
+
+
 class LLMResponseError(RuntimeError):
-    """The AI provider call failed or its reply was unusable. Message never contains invoice text."""
+    """The AI provider call failed or its reply was unusable.
+    kind: timeout | rate_limit | provider | bad_reply. Message never contains invoice text."""
+
+    def __init__(self, message: str, kind: str = "bad_reply"):
+        super().__init__(message)
+        self.kind = kind
+
+
+def _classify_call_error(exc: Exception) -> "LLMResponseError":
+    import httpx
+
+    status = getattr(exc, "status_code", None)
+    if isinstance(exc, httpx.TimeoutException) or status in (408, 504):
+        return LLMResponseError("AI provider timed out.", "timeout")
+    if status == 429:
+        return LLMResponseError("AI provider rate limit reached.", "rate_limit")
+    return LLMResponseError("AI provider call failed.", "provider")
 
 
 def _parse_reply(response_text: str) -> InvoiceData:
-    start, end = response_text.find("{"), response_text.rfind("}")
-    if start == -1 or end <= start:
+    """Accept exactly one JSON object, optionally inside a Markdown fence or with
+    surrounding prose. Multiple objects or any further braces after it are rejected."""
+    start = response_text.find("{")
+    if start == -1:
         raise LLMResponseError("AI reply contained no JSON object.")
+    if response_text[:start].rstrip().endswith("["):
+        raise LLMResponseError("AI reply was an array, not a JSON object.")
     try:
-        result = json.loads(response_text[start:end + 1])
+        result, end = json.JSONDecoder().raw_decode(response_text[start:])
+        if "{" in response_text[start + end:] or "}" in response_text[start + end:]:
+            raise LLMResponseError("AI reply contained more than one JSON object.")
+        if not isinstance(result, dict):
+            raise LLMResponseError("AI reply was not a JSON object.")
         return InvoiceData.model_validate(result)
+    except LLMResponseError:
+        raise
     except ValueError as exc:  # JSONDecodeError and pydantic ValidationError
         raise LLMResponseError("AI reply was not valid invoice JSON.") from exc
 
@@ -124,12 +157,16 @@ def extract_invoice_data(document_text: str) -> InvoiceData:
             reasoning_effort=None,
             max_tokens=4096,
             temperature=0.1,
+            request_options={
+                "timeout_in_seconds": LLM_TIMEOUT_SECONDS,
+                "max_retries": LLM_MAX_RETRIES,
+            },
         )
     except Exception as exc:
-        raise LLMResponseError("AI provider call failed.") from exc
+        raise _classify_call_error(exc) from exc
 
     if not response.choices:
-        raise LLMResponseError("AI provider returned no choices.")
+        raise LLMResponseError("AI provider returned no choices.", "bad_reply")
 
     response_text = response.choices[0].message.content
 
