@@ -23,7 +23,7 @@ Valid PDF 200: only verified with a REAL provider call BEFORE the fixes (origina
 Automated: `pytest tests` = 24 passed (clean venv, no API key set).
 
 ## Round 2 (offline, 29 Nov 2026 evening): AI-reply handling and page mapping
-Method: fake Sarvam client / stubbed LLM, no provider calls, no cost. `pytest tests` = 42 passed (SARVAM_API_KEY unset).
+Method: fake Sarvam client / stubbed LLM, no provider calls, no cost. `pytest tests` = 42 passed (62 after Round 2b) (SARVAM_API_KEY unset).
 | # | Finding | Fix |
 |---|---|---|
 | 8 | Malformed/empty/wrong-shape AI reply was a ValueError, so the API returned 422 (blamed the user) and the message could include parser text | New LLMResponseError; API returns 502 with a generic message, nothing from the invoice in the response |
@@ -32,6 +32,9 @@ Method: fake Sarvam client / stubbed LLM, no provider calls, no cost. `pytest te
 | 11 | Pages before the first invoice header were silently dropped from output | Response now lists `unassigned_pages` |
 | 12 | app/config.py raised if GEMINI_API_KEY was missing (module unused) | Made optional |
 Also now covered: password-protected PDF -> 422; scanned PDFs through the API (real OCR, stubbed LLM); evidence page mapping across invoices incl. out-of-range page numbers.
+### Round 2b: provider timeout, rate limits, retries (offline)
+Installed SDK sarvamai 0.1.50 was read (not called). Finding: its default is 2 automatic retries on 429/408/409/5xx, and each retry would be another paid call. Now every request passes `request_options={timeout_in_seconds: SARVAM_TIMEOUT_SECONDS (default 60), max_retries: 0}`. Errors are classified: timeout -> 504, rate limit (429) -> 429, anything else -> 502, all with the same generic body. A test asserts each failure makes exactly one call. JSON parsing now accepts exactly one object (fence or prose around it is fine); two objects, trailing objects, stray braces, arrays and truncated JSON are rejected. `pytest tests` = 62 passed, SARVAM_API_KEY unset. Not verifiable offline: that the real Sarvam service honours the timeout value (the SDK passes it to httpx; tested only through fakes).
+
 Still needs real Sarvam calls (not run): live extraction accuracy after fixes, the 10-document evaluation, real multi-page behaviour, model reply formats beyond the shapes above, provider timeouts/rate limits (the client call has no timeout or retry setting), billing.
 
 ## Still unverified
