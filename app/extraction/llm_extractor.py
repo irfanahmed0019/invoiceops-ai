@@ -1,3 +1,4 @@
+
 import json
 import os
 
@@ -17,6 +18,21 @@ if not api_key:
 
 # Initialize Sarvam client
 client = SarvamAI(api_subscription_key=api_key)
+
+
+class LLMResponseError(RuntimeError):
+    """The AI provider call failed or its reply was unusable. Message never contains invoice text."""
+
+
+def _parse_reply(response_text: str) -> InvoiceData:
+    start, end = response_text.find("{"), response_text.rfind("}")
+    if start == -1 or end <= start:
+        raise LLMResponseError("AI reply contained no JSON object.")
+    try:
+        result = json.loads(response_text[start:end + 1])
+        return InvoiceData.model_validate(result)
+    except ValueError as exc:  # JSONDecodeError and pydantic ValidationError
+        raise LLMResponseError("AI reply was not valid invoice JSON.") from exc
 
 
 def extract_invoice_data(document_text: str) -> InvoiceData:
@@ -99,33 +115,25 @@ def extract_invoice_data(document_text: str) -> InvoiceData:
 
     """
 
-    response = client.chat.completions(
-        model="sarvam-105b",
-        messages=[
-            {"role": "user", "content": prompt}
-        ],
-        reasoning_effort=None,
-        max_tokens=4096,
-        temperature=0.1,
-    )
+    try:
+        response = client.chat.completions(
+            model="sarvam-105b",
+            messages=[
+                {"role": "user", "content": prompt}
+            ],
+            reasoning_effort=None,
+            max_tokens=4096,
+            temperature=0.1,
+        )
+    except Exception as exc:
+        raise LLMResponseError("AI provider call failed.") from exc
 
     if not response.choices:
-        raise RuntimeError("Sarvam returned no choices.")
+        raise LLMResponseError("AI provider returned no choices.")
 
     response_text = response.choices[0].message.content
 
-    if not response_text:
-        raise RuntimeError("Sarvam returned an empty response.")
+    if not response_text or not response_text.strip():
+        raise LLMResponseError("AI provider returned an empty response.")
 
-    response_text = response_text.strip()
-
-    # Remove Markdown code fences if returned
-    if response_text.startswith("```"):
-        response_text = response_text.split("\n", 1)[1]
-        response_text = response_text.rsplit("```", 1)[0].strip()
-
-    # Parse JSON
-    result = json.loads(response_text)
-
-    # Validate using Pydantic
-    return InvoiceData.model_validate(result)
+    return _parse_reply(response_text.strip())
