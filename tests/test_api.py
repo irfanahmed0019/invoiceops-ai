@@ -109,3 +109,18 @@ def test_multipage_split_with_stubbed_llm(stub_llm):
     assert j["total_pages"] == 3 and j["total_invoices"] == 2
     assert [i["pages"] for i in j["invoices"]] == [[1, 2], [3]]
     assert len(llm_calls) == 2
+
+
+def test_password_protected_pdf_422():
+    doc = pymupdf.open()
+    doc.new_page().insert_text((72, 72), "Invoice Number X Invoice Date Y")
+    data = doc.tobytes(encryption=pymupdf.PDF_ENCRYPT_AES_256, user_pw="pw", owner_pw="pw")
+    r = post("locked.pdf", data)
+    assert r.status_code == 422 and "Password" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("name", ["eval_09_scanned_invoice.pdf", "eval_10_scanned_missing_fields.pdf"])
+def test_scanned_pdf_through_api_ocr_then_stubbed_llm(stub_llm, name):
+    r = post("s.pdf", (PACK / name).read_bytes())
+    assert r.status_code == 200 and len(llm_calls) == 1
+    assert len(llm_calls[0].strip()) > 50   # OCR produced real text for the LLM step
