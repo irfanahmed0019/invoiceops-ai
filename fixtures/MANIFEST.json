@@ -1,0 +1,12 @@
+{
+ "eval_01_clean_modern.pdf": "16738e7d28b9a6247981cf98f44e49f0c1babd12a96292118814cef32be3eeef",
+ "eval_02_compact.pdf": "7ad7abc1d84c5576ada2f4e3cba1c244a23d60e7ad188294ceba8e725f5b283f",
+ "eval_03_missing_vendor.pdf": "092be45a4bf3f024f9ad7f0ecb0d9ec640313295cd08cd0672391bcdd124f5a4",
+ "eval_04_missing_tax.pdf": "4249f022df9b0d185a1205b12975c290d097eaac25cb4b8558514aca51f35f53",
+ "eval_05_discount_taxable_value.pdf": "46872516ffeb4299bedfae6e9184337c48a8659ddd19273b68e3a7e5763c41b8",
+ "eval_06_usd_layout.pdf": "57ddaa46b6999be261732abf4583b6ba6bb0cc92f7e554096397c58f03774f7b",
+ "eval_07_ambiguous_date.pdf": "c8b9c5649761cc668e2adfd2c32f8f6b6308b0817d0cffee9bf88a15ef5f12a8",
+ "eval_08_multi_tax.pdf": "dedace08d165b0222bb6cf9a17d053b0d7c0ad61633547ee6a8d7d54174b53f2",
+ "eval_09_scanned_invoice.pdf": "4bf7aeb73a84ef655790d96dc453d8f074330fba26ca9fcfd2dacaee8058a8a7",
+ "eval_10_scanned_missing_fields.pdf": "6bfcc4908ac48744f469dd085b08faa0a1bd4ad1748539492da168b63a740123"
+}
