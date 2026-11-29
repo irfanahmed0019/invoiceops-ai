@@ -1,3 +1,4 @@
+
 from pathlib import Path
 
 from app.extraction.pdf_extractor import extract_pdf_text
@@ -106,5 +107,9 @@ def process_document(pdf_path: str | Path) -> dict:
         "filename": Path(pdf_path).name,
         "total_pages": len(pages),
         "total_invoices": len(results),
+        # Pages that belong to no invoice (e.g. cover pages before the first invoice header).
+        "unassigned_pages": sorted(
+            {p["page_number"] for p in pages} - {n for r in results for n in r["pages"]}
+        ),
         "invoices": results
     }
