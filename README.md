@@ -17,7 +17,7 @@ Status codes: 200 ok, 400 not a real PDF, 413 over 10 MB, 415 not .pdf, 422 empt
 ```
 pytest tests
 ```
-The HTTP tests replace the LLM call with a stub, so they test upload handling, not extraction quality. Real extraction needs `SARVAM_API_KEY` and uses Sarvam credits. Scripts at the repo root (`test_*.py`) are manual scripts that DO call providers.
+The HTTP tests replace the LLM call with a stub, so they test upload handling, not extraction quality. Real extraction needs `SARVAM_API_KEY` and uses Sarvam credits.
 
 See docs/TEST_RECORD.md for what was verified, what failed and what is still unverified.
 
