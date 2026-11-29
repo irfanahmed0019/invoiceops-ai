@@ -23,6 +23,8 @@ MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
         415: {"description": "Only .pdf files are supported."},
         422: {"description": "Corrupted, empty or unreadable PDF, or missing file."},
         502: {"description": "AI provider failed or returned an unusable reply."},
+        504: {"description": "AI provider timed out (SARVAM_TIMEOUT_SECONDS, default 60)."},
+        429: {"description": "AI provider rate limit reached. Not retried automatically."},
         500: {"description": "Unexpected processing error."},
     },
 )
@@ -80,8 +82,9 @@ async def extract_invoice(file: UploadFile = File(...)):
         return result
 
     except LLMResponseError as exc:
-        logger.error("AI step failed (502): %s", exc)
-        raise HTTPException(status_code=502, detail="The AI extraction step failed. Try again later.")
+        code = {"timeout": 504, "rate_limit": 429}.get(exc.kind, 502)
+        logger.error("AI step failed (%d, %s): %s", code, exc.kind, exc)
+        raise HTTPException(status_code=code, detail="The AI extraction step failed. Try again later.")
 
     except ValueError as exc:
         logger.warning("Rejected (422): %s", exc)
