@@ -1,0 +1,73 @@
+{
+  "filename": "tmp2iuoda9h.pdf",
+  "total_pages": 1,
+  "total_invoices": 1,
+  "unassigned_pages": [],
+  "invoices": [
+    {
+      "invoice_index": 1,
+      "pages": [
+        1
+      ],
+      "invoice_data": {
+        "invoice_number": {
+          "value": "EV-2026-1001",
+          "status": "extracted",
+          "evidence": "Invoice Number: EV-2026-1001",
+          "page_number": 1
+        },
+        "invoice_date": {
+          "value": "2026-10-02",
+          "status": "extracted",
+          "evidence": "Invoice Date: 2026-10-02",
+          "page_number": 1
+        },
+        "vendor_name": {
+          "value": "BluePeak Technologies",
+          "status": "extracted",
+          "evidence": "BLUEPEAK TECHNOLOGIES",
+          "page_number": 1
+        },
+        "customer_name": {
+          "value": "Harbor Learning Hub",
+          "status": "extracted",
+          "evidence": "Bill To: Harbor Learning Hub",
+          "page_number": 1
+        },
+        "subtotal": {
+          "value": ":12500.00",
+          "status": "extracted",
+          "evidence": "Subtotal: 12500.00",
+          "page_number": 1
+        },
+        "tax": {
+          "value": ":2250.00",
+          "status": "extracted",
+          "evidence": "IGST (18%): 2,250.00",
+          "page_number": 1
+        },
+        "total": {
+          "value": ":14750.00",
+          "status": "extracted",
+          "evidence": "GRAND TOTAL: INR 14750.00",
+          "page_number": 1
+        },
+        "currency": {
+          "value": "INR",
+          "status": "extracted",
+          "evidence": "Currency: INR",
+          "page_number": 1
+        },
+        "due_date": {
+          "value": "2026-11-01",
+          "status": "extracted",
+          "evidence": "Due Date: 2026-11-01",
+          "page_number": 1
+        }
+      },
+      "validation_errors": [
+        "Subtotal, tax or total is not a valid number, so the totals could not be checked."
+      ]
+    }
+  ]
+}
