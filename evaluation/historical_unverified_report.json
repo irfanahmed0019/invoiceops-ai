@@ -1,0 +1,59 @@
+{
+    "total_documents": 10,
+    "total_fields": 90,
+    "correct_fields": 90,
+    "incorrect_fields": 0,
+    "accuracy_percentage": 100.0,
+    "documents": [
+        {
+            "filename": "eval_01_clean_modern.pdf",
+            "correct_fields": 9,
+            "total_fields": 9
+        },
+        {
+            "filename": "eval_02_compact.pdf",
+            "correct_fields": 9,
+            "total_fields": 9
+        },
+        {
+            "filename": "eval_03_missing_vendor.pdf",
+            "correct_fields": 9,
+            "total_fields": 9
+        },
+        {
+            "filename": "eval_04_missing_tax.pdf",
+            "correct_fields": 9,
+            "total_fields": 9
+        },
+        {
+            "filename": "eval_05_discount_taxable_value.pdf",
+            "correct_fields": 9,
+            "total_fields": 9
+        },
+        {
+            "filename": "eval_06_usd_layout.pdf",
+            "correct_fields": 9,
+            "total_fields": 9
+        },
+        {
+            "filename": "eval_07_ambiguous_date.pdf",
+            "correct_fields": 9,
+            "total_fields": 9
+        },
+        {
+            "filename": "eval_08_multi_tax.pdf",
+            "correct_fields": 9,
+            "total_fields": 9
+        },
+        {
+            "filename": "eval_09_scanned_invoice.pdf",
+            "correct_fields": 9,
+            "total_fields": 9
+        },
+        {
+            "filename": "eval_10_scanned_missing_fields.pdf",
+            "correct_fields": 9,
+            "total_fields": 9
+        }
+    ]
+}
