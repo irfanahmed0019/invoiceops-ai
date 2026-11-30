@@ -230,7 +230,7 @@ stored as checksum-verified base64 in `fixtures/`.
 
 ## Development approach and AI tool disclosure
 
-I built this within the 2 to 3 day assessment window. I used ChatGPT as a step-by-step assistant. I gave it the context, it wrote code, and I read every part, questioned it, suggested better methods and applied them. I chose a chat assistant over a tool that writes everything at once because I wanted to understand what I was building. The engineering decisions were mine. Some areas remain open, and they are listed under Known limitations.
+I built this within the 2 to 3 day assessment window. I used ChatGPT step by step. I gave it the context and it suggested code, and I reviewed each part, questioned it, proposed better methods and applied them. I worked this way because I wanted to understand what I was building. The engineering decisions were mine. Some areas remain open, and they are listed under Known limitations.
 
 Project decisions: PyMuPDF for text with RapidOCR only for pages without text, Pydantic for the response shape, evidence quotes checked against the page text, and exact `Decimal` arithmetic on amounts. Accuracy is scored per field (58 of 90 with the local model, Sarvam unverified).
 
