@@ -124,3 +124,12 @@ def test_scanned_pdf_through_api_ocr_then_stubbed_llm(stub_llm, name):
     r = post("s.pdf", (PACK / name).read_bytes())
     assert r.status_code == 200 and len(llm_calls) == 1
     assert len(llm_calls[0].strip()) > 50   # OCR produced real text for the LLM step
+
+
+def test_health_endpoint_ok():
+    # the host pings /health, it must answer fast and never call the ai model
+    before = len(llm_calls)
+    res = client.get("/health")
+    assert res.status_code == 200
+    assert res.json() == {"status": "ok"}
+    assert len(llm_calls) == before
