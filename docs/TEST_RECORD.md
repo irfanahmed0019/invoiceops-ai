@@ -43,3 +43,13 @@ Not changed: app/config.py still requires GEMINI_API_KEY (unused by the API path
 
 ## GitHub copy
 The repo copy excludes samples/ (possible real invoices), `.env`, and the root manual scripts. Empty `__init__.py` files contain a one-line comment because the web uploader cannot save empty files. Tests use only the synthetic PDFs in InvoiceOpsAI_eval_pack/.
+
+
+## Round 3, Problem 5, 30 November 2026
+
+Focused extraction submission, no RAG features. Added actual source-quote page verification, all-field
+status/evidence checks, finite-number protection and issue-count logging. Default Sarvam adapter is
+preserved, optional local CPU model uses loopback only. 68 offline tests pass. Real Qwen local inference
+on ten fictional PDFs: 58/90 status+value matches, 64.44%; limitations and actual outputs are in the
+current evaluation report. No new Sarvam/provider calls. This low score is not presented as production
+accuracy. Diagram and real HTTP demo are supplied separately.
