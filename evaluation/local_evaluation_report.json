@@ -1,0 +1,207 @@
+{
+  "mode": "REAL local CPU inference, no provider calls",
+  "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+  "total_documents": 10,
+  "correct_fields": 58,
+  "total_fields": 90,
+  "per_field_correct": {
+    "invoice_number": 10,
+    "invoice_date": 9,
+    "vendor_name": 6,
+    "customer_name": 6,
+    "subtotal": 2,
+    "tax": 3,
+    "total": 3,
+    "currency": 10,
+    "due_date": 9
+  },
+  "documents": [
+    {
+      "filename": "eval_01_clean_modern.pdf",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "provider": "local llama.cpp CPU",
+      "seconds": 88.13,
+      "correct_fields": 6,
+      "field_checks": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "vendor_name": true,
+        "customer_name": true,
+        "subtotal": false,
+        "tax": false,
+        "total": false,
+        "currency": true,
+        "due_date": true
+      }
+    },
+    {
+      "filename": "eval_02_compact.pdf",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "provider": "local llama.cpp CPU",
+      "seconds": 81.48,
+      "correct_fields": 6,
+      "field_checks": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "vendor_name": true,
+        "customer_name": true,
+        "subtotal": false,
+        "tax": false,
+        "total": false,
+        "currency": true,
+        "due_date": true
+      }
+    },
+    {
+      "filename": "eval_03_missing_vendor.pdf",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "provider": "local llama.cpp CPU",
+      "seconds": 78.89,
+      "correct_fields": 4,
+      "field_checks": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "vendor_name": false,
+        "customer_name": false,
+        "subtotal": false,
+        "tax": false,
+        "total": false,
+        "currency": true,
+        "due_date": true
+      }
+    },
+    {
+      "filename": "eval_04_missing_tax.pdf",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "provider": "local llama.cpp CPU",
+      "seconds": 75.97,
+      "correct_fields": 7,
+      "field_checks": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "vendor_name": true,
+        "customer_name": true,
+        "subtotal": false,
+        "tax": true,
+        "total": false,
+        "currency": true,
+        "due_date": true
+      }
+    },
+    {
+      "filename": "eval_05_discount_taxable_value.pdf",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "provider": "local llama.cpp CPU",
+      "seconds": 95.91,
+      "correct_fields": 7,
+      "field_checks": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "vendor_name": true,
+        "customer_name": true,
+        "subtotal": false,
+        "tax": false,
+        "total": true,
+        "currency": true,
+        "due_date": true
+      }
+    },
+    {
+      "filename": "eval_06_usd_layout.pdf",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "provider": "local llama.cpp CPU",
+      "seconds": 84.02,
+      "correct_fields": 4,
+      "field_checks": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "vendor_name": false,
+        "customer_name": false,
+        "subtotal": false,
+        "tax": false,
+        "total": false,
+        "currency": true,
+        "due_date": true
+      }
+    },
+    {
+      "filename": "eval_07_ambiguous_date.pdf",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "provider": "local llama.cpp CPU",
+      "seconds": 80.35,
+      "correct_fields": 4,
+      "field_checks": {
+        "invoice_number": true,
+        "invoice_date": false,
+        "vendor_name": true,
+        "customer_name": true,
+        "subtotal": false,
+        "tax": false,
+        "total": false,
+        "currency": true,
+        "due_date": false
+      }
+    },
+    {
+      "filename": "eval_08_multi_tax.pdf",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "provider": "local llama.cpp CPU",
+      "seconds": 99.31,
+      "correct_fields": 6,
+      "field_checks": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "vendor_name": true,
+        "customer_name": true,
+        "subtotal": false,
+        "tax": false,
+        "total": false,
+        "currency": true,
+        "due_date": true
+      }
+    },
+    {
+      "filename": "eval_09_scanned_invoice.pdf",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "provider": "local llama.cpp CPU",
+      "seconds": 87.34,
+      "correct_fields": 7,
+      "field_checks": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "vendor_name": false,
+        "customer_name": false,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "due_date": true
+      }
+    },
+    {
+      "filename": "eval_10_scanned_missing_fields.pdf",
+      "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+      "provider": "local llama.cpp CPU",
+      "seconds": 78.44,
+      "correct_fields": 7,
+      "field_checks": {
+        "invoice_number": true,
+        "invoice_date": true,
+        "vendor_name": false,
+        "customer_name": false,
+        "subtotal": true,
+        "tax": true,
+        "total": true,
+        "currency": true,
+        "due_date": true
+      }
+    }
+  ],
+  "comparison": "exact field status and normalized value, not evidence accuracy",
+  "limitations": [
+    "Small synthetic 1-page corpus",
+    "Not a Sarvam evaluation",
+    "No prompt tuning after evaluation began",
+    "Evidence validation issues remain visible in actual outputs"
+  ]
+}
