@@ -1,4 +1,3 @@
-
 import json
 import os
 
@@ -7,29 +6,32 @@ from sarvamai import SarvamAI
 
 from app.validation.schemas import InvoiceData
 
-
-# Load API key from .env
+# load the api key from .env
 load_dotenv()
 
 api_key = os.getenv("SARVAM_API_KEY")
 
+# sarvam is the default model, so stop early if the key is missing
+# (the local model option doesn't need it)
 if not api_key and os.getenv("INVOICE_PROVIDER", "sarvam") != "local":
     raise RuntimeError("SARVAM_API_KEY is missing from .env")
 
-# Initialize Sarvam client
+# this is the client for the sarvam model
 client = SarvamAI(api_subscription_key=api_key) if api_key else None
 
-
-# Bounded wait for the provider. Configurable; the SDK default would wait much longer.
+# how long we wait for the model. the sdk default waits much longer
 LLM_TIMEOUT_SECONDS = int(os.getenv("SARVAM_TIMEOUT_SECONDS", "60"))
-# The SDK retries 429/408/409/5xx twice by default. Every retry is another paid call,
-# so retries are off. A failed request is reported once and the caller decides.
+# the sdk retries twice by default and every retry is a paid call,
+# so retries are off. a failure is reported once and the caller decides
 LLM_MAX_RETRIES = 0
 
 
 class LLMResponseError(RuntimeError):
-    """The AI provider call failed or its reply was unusable.
-    kind: timeout | rate_limit | provider | bad_reply. Message never contains invoice text."""
+    """The model call failed or the reply was unusable.
+
+    kind is one of: timeout, rate_limit, provider, bad_reply.
+    the message never contains invoice text.
+    """
 
     def __init__(self, message: str, kind: str = "bad_reply"):
         super().__init__(message)
@@ -37,6 +39,7 @@ class LLMResponseError(RuntimeError):
 
 
 def _classify_call_error(exc: Exception) -> "LLMResponseError":
+    # turn a raw sdk error into one of our own error kinds
     import httpx
 
     status = getattr(exc, "status_code", None)
@@ -48,27 +51,34 @@ def _classify_call_error(exc: Exception) -> "LLMResponseError":
 
 
 def _parse_reply(response_text: str) -> InvoiceData:
-    """Accept exactly one JSON object, optionally inside a Markdown fence or with
-    surrounding prose. Multiple objects or any further braces after it are rejected."""
+    """Accept exactly one json object from the model reply.
+
+    it can sit inside a markdown fence or have text around it.
+    two objects, or any extra braces after the first one, are rejected.
+    """
     start = response_text.find("{")
     if start == -1:
         raise LLMResponseError("AI reply contained no JSON object.")
+    # a "[" right before the brace means the model sent a list
     if response_text[:start].rstrip().endswith("["):
         raise LLMResponseError("AI reply was an array, not a JSON object.")
     try:
         result, end = json.JSONDecoder().raw_decode(response_text[start:])
+        # anything with braces after the first object is a second object
         if "{" in response_text[start + end:] or "}" in response_text[start + end:]:
             raise LLMResponseError("AI reply contained more than one JSON object.")
         if not isinstance(result, dict):
             raise LLMResponseError("AI reply was not a JSON object.")
+        # pydantic checks the shape and the allowed statuses
         return InvoiceData.model_validate(result)
     except LLMResponseError:
         raise
-    except ValueError as exc:  # JSONDecodeError and pydantic ValidationError
+    except ValueError as exc:  # json error or pydantic validation error
         raise LLMResponseError("AI reply was not valid invoice JSON.") from exc
 
 
 def extract_invoice_data(document_text: str) -> InvoiceData:
+    # option 1: the free local model (llama.cpp server on this machine)
     if os.getenv("INVOICE_PROVIDER", "sarvam") == "local":
         from app.extraction.local_extractor import extract_local
         try:
@@ -76,6 +86,7 @@ def extract_invoice_data(document_text: str) -> InvoiceData:
         except Exception as exc:
             raise _classify_call_error(exc) from exc
 
+    # option 2 (default): ask the sarvam model. this is the prompt it gets
     prompt = f"""
     You are an intelligent invoice data extraction system.
 
@@ -154,15 +165,14 @@ def extract_invoice_data(document_text: str) -> InvoiceData:
 
     """
 
+    # call the model
     try:
         response = client.chat.completions(
             model="sarvam-105b",
-            messages=[
-                {"role": "user", "content": prompt}
-            ],
+            messages=[{"role": "user", "content": prompt}],
             reasoning_effort=None,
             max_tokens=4096,
-            temperature=0.1,
+            temperature=0.1,  # low so the answers stay steady
             request_options={
                 "timeout_in_seconds": LLM_TIMEOUT_SECONDS,
                 "max_retries": LLM_MAX_RETRIES,
@@ -171,6 +181,7 @@ def extract_invoice_data(document_text: str) -> InvoiceData:
     except Exception as exc:
         raise _classify_call_error(exc) from exc
 
+    # check the reply is not empty before we parse it
     if not response.choices:
         raise LLMResponseError("AI provider returned no choices.", "bad_reply")
 
