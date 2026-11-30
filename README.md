@@ -1,54 +1,131 @@
 # InvoiceOps AI
 
-FastAPI service that extracts structured data from invoice PDFs (Sarvam AI LLM, RapidOCR for scanned pages) and validates the numbers.
+A FastAPI service that reads invoice PDFs and returns structured, validated data. Every field has a
+value, a status (`extracted`, `missing` or `ambiguous`), an evidence quote and a page number. The
+service checks the model's output instead of trusting it. This is a submission for Problem 5
+(document understanding and structured extraction). It needs human review and is not ready for
+unattended financial use.
+
+## Features
+
+- PDF upload with checks for extension, `%PDF-` signature and a 10 MiB limit.
+- Text from PyMuPDF. RapidOCR runs only on pages with no selectable text.
+- Pages are grouped into invoices by "invoice number" and "invoice date" labels.
+- Extraction with Sarvam (default) or an optional local Qwen2.5-0.5B model through llama.cpp.
+- Strict JSON parsing, Pydantic schema validation, evidence quotes searched in the source text,
+  and an exact subtotal + tax = total check.
+- Provider timeouts and rate limits map to 504 and 429. There are no automatic retries.
+
+## Stack
+
+FastAPI, PyMuPDF, RapidOCR, Pydantic, Sarvam (`sarvamai`), llama.cpp (optional), pytest, Docker, GitHub Actions, Render.
+
+## Pipeline
+
+```mermaid
+flowchart TD
+    A[PDF upload] --> B[Extension, 10 MiB, PDF signature checks]
+    B --> C[Temporary PDF file]
+    C --> D[PyMuPDF page text]
+    D --> E[RapidOCR for pages without native text]
+    E --> F[Group pages by invoice labels]
+    F --> G[Sarvam default or optional local Qwen]
+    G --> H[Strict JSON parse and Pydantic schema]
+    H --> I[Evidence quote search in page text]
+    I --> J[Status and arithmetic checks]
+    J --> K[JSON response with validation errors]
+    K --> L[Temporary file removed]
+```
+
+More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Setup
-```
+
+```bash
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env      # hidden file: use `ls -a`; then put your real SARVAM_API_KEY in .env
+cp .env.example .env     # hidden file. Add your SARVAM_API_KEY
 uvicorn app.main:app --reload
 ```
-Swagger UI: http://localhost:8000/docs. Endpoint: `POST /api/extract-invoice` (multipart field `file`, PDF only, max 10 MB). Set `LOG_LEVEL=DEBUG` for more logs.
 
-Status codes: 200 ok, 400 not a real PDF, 413 over 10 MB, 415 not .pdf, 422 empty/corrupted/zero-page PDF or missing file, 500 unexpected.
+Swagger UI: http://localhost:8000/docs
 
-## Tests (no API key or provider calls needed)
+| Variable | Purpose | Default |
+|---|---|---|
+| `SARVAM_API_KEY` | Sarvam key, required unless `INVOICE_PROVIDER=local` | none |
+| `SARVAM_TIMEOUT_SECONDS` | Provider timeout | 60 |
+| `INVOICE_PROVIDER` | `local` selects the llama.cpp adapter | Sarvam |
+| `LOCAL_LLM_URL`, `LOCAL_LLM_TIMEOUT` | Local server (loopback only), timeout | `http://127.0.0.1:8766`, 180 |
+| `LOG_LEVEL` | Logging level | INFO |
+
+## Example
+
+```bash
+curl -F 'file=@InvoiceOpsAI_eval_pack/pdfs/eval_01_clean_modern.pdf' \
+  http://127.0.0.1:8000/api/extract-invoice
 ```
+
+This calls the real model. Sarvam may use paid credits, so check billing first. The PDFs are restored by
+`python scripts/restore_eval_pdfs.py` (the tests do this automatically).
+
+Response shape:
+
+```json
+{
+  "filename": "tmpab12cd.pdf",
+  "total_pages": 1,
+  "total_invoices": 1,
+  "unassigned_pages": [],
+  "invoices": [
+    {
+      "invoice_index": 1,
+      "pages": [1],
+      "invoice_data": {
+        "invoice_number": {"value": "EV-2026-1001", "status": "extracted", "evidence": "...", "page_number": 1},
+        "vendor_name": {"value": null, "status": "missing", "evidence": null, "page_number": null}
+      },
+      "validation_errors": []
+    }
+  ]
+}
+```
+
+`invoice_data` has nine fields. The example shows two. The full list is in [docs/API.md](docs/API.md).
+Status codes: 200, 400, 413, 415, 422, 429, 502, 504, 500.
+
+## Tests
+
+```bash
 pytest tests
 ```
-The HTTP tests replace the LLM call with a stub, so they test upload handling, not extraction quality. Real extraction needs `SARVAM_API_KEY` and uses Sarvam credits.
 
-See docs/TEST_RECORD.md for historical checks. Current Problem 5 work and limits are in docs/EVALUATION.md.
+68 offline tests. They fake the model, so they test upload handling, parsing and validation, not
+extraction quality. No API key or paid call is needed.
 
-## What is in this repo / what is not
-Included: app/, tests/, evaluation/, docs/, the synthetic evaluation PDFs stored as checksum-verified base64 text in fixtures/ (restored to InvoiceOpsAI_eval_pack/pdfs/ by `python scripts/restore_eval_pdfs.py`; the tests and conftest do it automatically; the two scanned PDFs stay image-only), requirements, .env.example.
-Left out on purpose: `.env` and any keys; the original `samples/` folder (it may hold real invoices); the root-level manual scripts (`test_*.py`, `sarvam_test.py`) that read those samples or call providers; the unfinished Gemini test.
+## Evaluation
 
-## Verification status (see docs/TEST_RECORD.md)
-`pytest tests` passed 62/62 (24 original + 38 added offline) on a clean install, with the AI call stubbed or faked; see docs/TEST_RECORD.md. Real AI extraction was seen working on one synthetic invoice before the fixes (2 live calls); it was not re-run after the fixes. The 10-document evaluation in evaluation/evaluation_report.json (90/90) was not re-run by the tester. Real multi-page extraction is unverified.
+Ten fictional one-page invoices, nine fields each, run with the local Qwen2.5-0.5B Q4_K_M model on CPU:
+**58 of 90 fields correct (64.44%)**. Identifiers, currency and dates are good. Amounts are weak
+(subtotal 2/10, tax 3/10, total 3/10). Sarvam was not part of this run, and the older 90/90 file is
+kept as `evaluation/historical_unverified_report.json`, not as a verified result.
+Details: [docs/EVALUATION.md](docs/EVALUATION.md).
 
+## Known limitations
 
-Note: this ZIP also contains samples/ (may hold real invoices, keep private) and the root manual scripts (they call providers). The GitHub copy leaves them out.
+- Only one document type (invoices). The schema is not universal.
+- Multi-page accuracy, handwriting, large-file OCR and concurrent load were not tested.
+- Sarvam accuracy is unverified. The local model took roughly 76 to 100 seconds per short page.
+- The subtotal + tax = total check has no rounding tolerance.
+- No authentication, queue, rate limiting or log retention policy. Run it locally or behind your own controls.
 
+## Repository notes
 
-## Problem 5 submission map
+`.env`, real sample invoices and manual provider scripts are not in the repo. The synthetic PDFs are
+stored as checksum-verified base64 in `fixtures/`.
 
-- Modular API: `app/api`, `app/extraction`, `app/services`, `app/validation`.
-- Setup: above. Optional no-billing CPU model: `docs/LOCAL_MODEL.md`. Sarvam remains the default.
-- Swagger/OpenAPI: `/docs`, `/openapi.json`; request and status reference in `docs/API.md`.
-- Ten fictional documents: `InvoiceOpsAI_eval_pack/pdfs` after restore; expected fields in
-  `evaluation/ground_truth.json`; actual local model outputs in `evaluation/local_outputs/`.
-- Diagram: `docs/ARCHITECTURE.md` and `docs/architecture.png`.
-- Decisions: `docs/TECHNICAL_DECISIONS.md`. Evaluation and limitations: `docs/EVALUATION.md`.
-- Demonstration: `docs/demo/`. Local real-model evidence is distinct from offline tests and historical Sarvam tests.
+## Docs
 
-Do not run `evaluation/evaluate.py` without first confirming your provider and billing. It calls the
-selected real model and overwrites `evaluation/evaluation_report.json`. The old 90/90 file is preserved
-as `historical_unverified_report.json`, not presented as a newly verified result. The new local model
-is intentionally not called by pytest; those tests use fakes.
-
-For a GitHub checkout, run `python scripts/restore_doc_images.py` to restore the pipeline PNG and
-recorded demo proof from checksum-verified base64 fixtures. They are already present in the ZIP.
-The new real local-model evaluation is 58/90 status+value matches (64.44%); monetary fields are weak.
-This version needs human review and is not ready for unattended financial use.
+[API](docs/API.md), [Architecture](docs/ARCHITECTURE.md), [Technical decisions](docs/TECHNICAL_DECISIONS.md),
+[Evaluation](docs/EVALUATION.md), [Requirements mapping](docs/REQUIREMENTS_MAPPING.md),
+[Troubleshooting](docs/TROUBLESHOOTING.md), [Local model](docs/LOCAL_MODEL.md),
+[Test record](docs/TEST_RECORD.md), [Demo run](docs/demo/).
