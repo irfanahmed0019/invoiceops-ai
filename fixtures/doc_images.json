@@ -1,0 +1,10 @@
+{
+  "docs/architecture.png": {
+    "fixture": "architecture.png.b64",
+    "sha256": "47bb58e711f2a6c52f1b7ee447b44ddff2b3ee124442a95de8bb704f45edc636"
+  },
+  "docs/demo/proof.png": {
+    "fixture": "runtime_proof.png.b64",
+    "sha256": "e4090a4646c7551136d964933554c1cc08f8887d175b507447f323d70e1187ff"
+  }
+}
