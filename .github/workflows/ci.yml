@@ -1,0 +1,44 @@
+# runs on every push and pull request to main
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # get the code
+      - uses: actions/checkout@v4
+
+      # python 3.11 matches the docker image
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      # install the app and test packages
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # catch syntax errors early
+      - name: Compile check
+        run: python -m compileall -q app scripts evaluation tests
+
+      # the tests use a stub model, so no api key and no cost
+      - name: Run tests
+        run: python -m pytest -q
+        env:
+          SARVAM_API_KEY: dummy-ci-key-not-real
+
+  docker:
+    # makes sure the container still builds (needs the tests to pass first)
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t invoiceops-ai .
