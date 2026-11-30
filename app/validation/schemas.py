@@ -5,12 +5,14 @@ from typing import Optional
 
 
 class FieldStatus(str, Enum):
+    # the only three states a field is allowed to have
     EXTRACTED = "extracted"
     MISSING = "missing"
     AMBIGUOUS = "ambiguous"
 
 
 class ExtractedField(BaseModel):
+    # one field = the value + how sure we are + the proof from the pdf
     value: Optional[str | Decimal] = None
     status: FieldStatus
     evidence: Optional[str] = None
@@ -18,6 +20,7 @@ class ExtractedField(BaseModel):
 
 
 class InvoiceData(BaseModel):
+    # extra="forbid" so the model can't sneak in fields we didn't ask for
     model_config = ConfigDict(extra="forbid")
 
     invoice_number: ExtractedField
