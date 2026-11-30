@@ -71,7 +71,7 @@ The Sarvam provider was not part of this evaluation. The older 90/90 file is kep
 | 2 | Modular source | `app/` | PASS |
 | 3 | README | `README.md` | PASS |
 | 4 | OpenAPI / Swagger | `/docs`, `/openapi.json` | PASS |
-| 5 | Sample documents and outputs | `InvoiceOpsAI_eval_pack/` (restored from `fixtures/`), `evaluation/ground_truth.json`, `evaluation/local_outputs/` | PASS |
+| 5 | Sample documents and outputs | `InvoiceOpsAI_eval_pack/` (PDFs committed, checksum backup in `fixtures/`), `evaluation/ground_truth.json`, `evaluation/local_outputs/` | PASS |
 | 6 | Architecture diagram | `docs/ARCHITECTURE.md` (Mermaid) | PASS |
 | 7 | Evaluation report | `docs/EVALUATION.md` | PASS |
 | 8 | Decision document | `docs/TECHNICAL_DECISIONS.md` | PASS |

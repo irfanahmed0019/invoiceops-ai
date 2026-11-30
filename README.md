@@ -94,7 +94,7 @@ curl -F 'file=@InvoiceOpsAI_eval_pack/pdfs/eval_01_clean_modern.pdf' \
   http://127.0.0.1:8000/api/extract-invoice
 ```
 
-This calls the real model. Sarvam may use paid credits, so check billing first. The PDFs are restored by
+This calls the real model. Sarvam may use paid credits, so check billing first. The PDFs are in the repo. A checksum-verified backup in `fixtures/` can rebuild them with
 `python scripts/restore_eval_pdfs.py` (the tests do this automatically).
 
 Response shape (two of the nine fields shown):

@@ -1,8 +1,7 @@
 # Evaluation samples
 
-Ten fictional one-page invoices in `InvoiceOpsAI_eval_pack/pdfs/`. In the repo they are stored as
-checksum-verified base64 in `fixtures/` and restored with `python scripts/restore_eval_pdfs.py`.
-The tests do this automatically.
+Ten fictional one-page invoices in `InvoiceOpsAI_eval_pack/pdfs/`. The PDFs are committed. A checksum-verified base64 copy in `fixtures/` can rebuild them with
+`python scripts/restore_eval_pdfs.py`. The tests run the restore step too, which only rewrites a file if its checksum differs.
 
 | # | File | Layout | What it tests | Missing | Ambiguous | Scanned |
 |---|---|---|---|---|---|---|
