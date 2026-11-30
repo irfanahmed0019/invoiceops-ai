@@ -234,6 +234,7 @@ stored as checksum-verified base64 in `fixtures/`.
 | [API](docs/API.md) | Endpoint, response fields, status codes |
 | [Architecture](docs/ARCHITECTURE.md) | Pipeline diagram and stages |
 | [Technical decisions](docs/TECHNICAL_DECISIONS.md) | Why the design is the way it is |
+| [Reasoning answers](docs/REASONING.md) | The eight reasoning questions, answered from the code |
 | [Evaluation](docs/EVALUATION.md) | 58/90 result, per-field scores, limits |
 | [Requirements mapping](docs/REQUIREMENTS_MAPPING.md) | Each requirement with evidence |
 | [Troubleshooting](docs/TROUBLESHOOTING.md) | Symptom, cause, check, fix |

@@ -34,6 +34,8 @@ a recorded run or an evaluation result. Evidence names the file to check. Docume
 
 ## Reasoning questions
 
+Full written answers: [REASONING.md](REASONING.md).
+
 | # | Question | Answered in | Status |
 |---|---|---|---|
 | 1 | Document type and schema choice | `TECHNICAL_DECISIONS.md`, Invoice schema | PASS |
@@ -54,7 +56,7 @@ a recorded run or an evaluation result. Evidence names the file to check. Docume
 | Missing or incomplete fields | Missing-vendor sample | PASS |
 | Incorrect values | Amount prefixes, swapped parties, kept as wrong in the score | PASS |
 | Different layouts | Several layouts in the ten PDFs | PASS |
-| Scanned documents | Two image-only PDFs | PARTIAL, no separate accuracy for them |
+| Scanned documents | Two image-only PDFs | PARTIAL. On the two scanned PDFs the local model got 14 of 18 fields (77.8%), against 44 of 72 on the eight digital ones. Only two samples, and the misses were vendor and customer names (OCR spacing). Not a reliable estimate |
 | Invalid or unsupported input | `docs/demo/runtime.txt` | PASS |
 | Accuracy per field and limits | `docs/EVALUATION.md` | PASS |
 
