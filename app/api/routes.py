@@ -74,6 +74,9 @@ async def extract_invoice(file: UploadFile = File(...)):
         logger.info("Processing started: size=%d bytes", len(content))
         result = process_document(temp_path)
 
+        issues = sum(len(i["validation_errors"]) for i in result["invoices"])
+        if issues:
+            logger.warning("Processing needs review: invoices=%d issue_count=%d", result["total_invoices"], issues)
         logger.info(
             "Processing finished: pages=%d invoices=%d",
             result["total_pages"],
