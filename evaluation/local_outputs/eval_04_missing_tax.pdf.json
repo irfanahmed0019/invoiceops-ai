@@ -1,0 +1,89 @@
+{
+  "filename": "eval_04_missing_tax.pdf",
+  "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+  "provider": "local llama.cpp CPU",
+  "seconds": 75.97,
+  "correct_fields": 7,
+  "field_checks": {
+    "invoice_number": true,
+    "invoice_date": true,
+    "vendor_name": true,
+    "customer_name": true,
+    "subtotal": false,
+    "tax": true,
+    "total": false,
+    "currency": true,
+    "due_date": true
+  },
+  "actual_response": {
+    "filename": "eval_04_missing_tax.pdf",
+    "total_pages": 1,
+    "total_invoices": 1,
+    "unassigned_pages": [],
+    "invoices": [
+      {
+        "invoice_index": 1,
+        "pages": [
+          1
+        ],
+        "invoice_data": {
+          "invoice_number": {
+            "value": "EV-2026-1004",
+            "status": "extracted",
+            "evidence": "Invoice Number: EV-2026-1004",
+            "page_number": 1
+          },
+          "invoice_date": {
+            "value": "2026-10-11",
+            "status": "extracted",
+            "evidence": "Invoice Date: 2026-10-11",
+            "page_number": 1
+          },
+          "vendor_name": {
+            "value": "Riverbend Stationers",
+            "status": "extracted",
+            "evidence": "RIVERBEND STATIONERS",
+            "page_number": 1
+          },
+          "customer_name": {
+            "value": "Greenfield Study Centre",
+            "status": "extracted",
+            "evidence": "Bill To: Greenfield Study Centre",
+            "page_number": 1
+          },
+          "subtotal": {
+            "value": "$7150.00",
+            "status": "extracted",
+            "evidence": "Subtotal: 7150.00",
+            "page_number": 1
+          },
+          "tax": {
+            "value": null,
+            "status": "missing",
+            "evidence": null,
+            "page_number": null
+          },
+          "total": {
+            "value": "$8437.00",
+            "status": "extracted",
+            "evidence": "GRAND TOTAL: INR 8437.00",
+            "page_number": 1
+          },
+          "currency": {
+            "value": "INR",
+            "status": "extracted",
+            "evidence": "Currency: INR",
+            "page_number": 1
+          },
+          "due_date": {
+            "value": null,
+            "status": "missing",
+            "evidence": null,
+            "page_number": null
+          }
+        },
+        "validation_errors": []
+      }
+    ]
+  }
+}
