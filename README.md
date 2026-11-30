@@ -1,12 +1,15 @@
 # InvoiceOps AI
 
+![CI](https://github.com/irfanahmed0019/invoiceops-ai/actions/workflows/ci.yml/badge.svg)
+![Python](https://img.shields.io/badge/python-3.11-blue)
+
 A FastAPI service that reads invoice PDFs and returns structured, validated data. Every field has a
 value, a status (`extracted`, `missing` or `ambiguous`), an evidence quote and a page number. The
 service checks the model's output instead of trusting it. This is a submission for Problem 5
 (document understanding and structured extraction). It needs human review and is not ready for
 unattended financial use.
 
-**Live API docs:** https://invoiceops-ai.onrender.com/docs (health check: https://invoiceops-ai.onrender.com/health)
+**Live API docs (Swagger):** https://invoiceops-ai.onrender.com/docs (health check: https://invoiceops-ai.onrender.com/health)
 
 ## At a glance
 
@@ -15,6 +18,16 @@ unattended financial use.
 - **Tests:** 71 offline tests pass with a stubbed model, plus a compile check. CI runs both and builds the Docker image.
 - **Known weak spots:** subtotal, tax and total are the least reliable fields, and scanned pages are slow. See [Known limitations](#known-limitations).
 - **Where to look first:** [Architecture](docs/ARCHITECTURE.md), [Evaluation](docs/EVALUATION.md), [Requirements mapping](docs/REQUIREMENTS_MAPPING.md).
+
+## Screenshots
+
+Live Swagger page of the deployed API:
+
+![Swagger UI of the live API](docs/assets/screenshots/swagger-live.png)
+
+A real recorded run: the sample invoice on the left, the API's response on the right. Invoice number, dates, vendor, customer and currency are right. The amounts came back with a leading colon (`:12500.00`), so the arithmetic check could not run and the response says so. This is the local Qwen model, not Sarvam, and it is a recording, not a live call.
+
+![Sample invoice and the recorded extraction response](docs/assets/screenshots/recorded-extraction.png)
 
 ## Contents
 
