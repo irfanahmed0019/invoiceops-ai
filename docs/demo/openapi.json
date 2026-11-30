@@ -1,0 +1,97 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "InvoiceOps AI",
+    "description": "AI-powered invoice understanding and structured data extraction API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/extract-invoice": {
+      "post": {
+        "tags": [
+          "Invoice Extraction"
+        ],
+        "summary": "Extract Invoice",
+        "operationId": "extract_invoice_api_extract_invoice_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_extract_invoice_api_extract_invoice_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "File has a .pdf name but is not a PDF."
+          },
+          "413": {
+            "description": "File is larger than 10 MB."
+          },
+          "415": {
+            "description": "Only .pdf files are supported."
+          },
+          "422": {
+            "description": "Corrupted, empty or unreadable PDF, or missing file."
+          },
+          "502": {
+            "description": "AI provider failed or returned an unusable reply."
+          },
+          "504": {
+            "description": "AI provider timed out (SARVAM_TIMEOUT_SECONDS, default 60)."
+          },
+          "429": {
+            "description": "AI provider rate limit reached. Not retried automatically."
+          },
+          "500": {
+            "description": "Unexpected processing error."
+          }
+        }
+      }
+    },
+    "/": {
+      "get": {
+        "summary": "Home",
+        "operationId": "home__get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_extract_invoice_api_extract_invoice_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_extract_invoice_api_extract_invoice_post"
+      }
+    }
+  }
+}
