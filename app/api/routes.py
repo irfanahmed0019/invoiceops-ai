@@ -12,6 +12,7 @@ logger = logging.getLogger("invoiceops.api")
 router = APIRouter()
 
 
+# biggest upload we accept
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
 
 
@@ -29,11 +30,11 @@ MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
     },
 )
 async def extract_invoice(file: UploadFile = File(...)):
-    # Logs never include file contents or extracted invoice values.
-    # The client-supplied filename is logged with %r so odd characters are escaped.
+    # logs never hold file contents or invoice values (privacy).
+    # the filename is logged with %r so weird characters get escaped
     logger.info("Upload received: filename=%r", file.filename)
 
-    # Check file extension
+    # only .pdf names are allowed
     if Path(file.filename or "").suffix.lower() != ".pdf":
         logger.warning("Rejected (415): unsupported extension filename=%r", file.filename)
         raise HTTPException(
@@ -43,7 +44,7 @@ async def extract_invoice(file: UploadFile = File(...)):
 
     content = await file.read(MAX_FILE_SIZE + 1)
 
-    # Check file size
+    # too big? stop here
     if len(content) > MAX_FILE_SIZE:
         logger.warning("Rejected (413): file over %d bytes", MAX_FILE_SIZE)
         raise HTTPException(
@@ -51,12 +52,12 @@ async def extract_invoice(file: UploadFile = File(...)):
             detail="File exceeds the 10 MB limit."
         )
 
-    # Empty upload (0 bytes) is an empty PDF per the test checklist: 422
+    # a 0 byte upload counts as an empty pdf, so 422
     if len(content) == 0:
         logger.warning("Rejected (422): empty file")
         raise HTTPException(status_code=422, detail="Uploaded file is empty.")
 
-    # Check PDF file signature
+    # real pdfs start with %PDF-, this catches fake files renamed to .pdf
     if not content.startswith(b"%PDF-"):
         logger.warning("Rejected (400): missing PDF signature, size=%d bytes", len(content))
         raise HTTPException(
@@ -64,6 +65,7 @@ async def extract_invoice(file: UploadFile = File(...)):
             detail="Invalid PDF file."
         )
 
+    # the pdf reader needs a real file, so save it to a temp path first
     temp_path = None
 
     try:
@@ -71,9 +73,11 @@ async def extract_invoice(file: UploadFile = File(...)):
             temp_file.write(content)
             temp_path = Path(temp_file.name)
 
+        # run the whole pipeline
         logger.info("Processing started: size=%d bytes", len(content))
         result = process_document(temp_path)
 
+        # count validation problems for the log only
         issues = sum(len(i["validation_errors"]) for i in result["invoices"])
         if issues:
             logger.warning("Processing needs review: invoices=%d issue_count=%d", result["total_invoices"], issues)
@@ -84,15 +88,18 @@ async def extract_invoice(file: UploadFile = File(...)):
         )
         return result
 
+    # model problems: timeout -> 504, rate limit -> 429, anything else -> 502
     except LLMResponseError as exc:
         code = {"timeout": 504, "rate_limit": 429}.get(exc.kind, 502)
         logger.error("AI step failed (%d, %s): %s", code, exc.kind, exc)
         raise HTTPException(status_code=code, detail="The AI extraction step failed. Try again later.")
 
+    # bad pdf content (encrypted, corrupt, no invoices) is the user's problem, 422
     except ValueError as exc:
         logger.warning("Rejected (422): %s", exc)
         raise HTTPException(status_code=422, detail=str(exc))
 
+    # anything else is our bug, so hide details from the client and log them
     except Exception:
         logger.exception("Unexpected error during invoice processing")
         raise HTTPException(
@@ -100,6 +107,7 @@ async def extract_invoice(file: UploadFile = File(...)):
             detail="An unexpected error occurred during invoice processing."
         )
 
+    # always delete the temp file, even when it failed
     finally:
         if temp_path and temp_path.exists():
             temp_path.unlink()
