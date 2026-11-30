@@ -1,0 +1,89 @@
+{
+  "filename": "eval_03_missing_vendor.pdf",
+  "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+  "provider": "local llama.cpp CPU",
+  "seconds": 78.89,
+  "correct_fields": 4,
+  "field_checks": {
+    "invoice_number": true,
+    "invoice_date": true,
+    "vendor_name": false,
+    "customer_name": false,
+    "subtotal": false,
+    "tax": false,
+    "total": false,
+    "currency": true,
+    "due_date": true
+  },
+  "actual_response": {
+    "filename": "eval_03_missing_vendor.pdf",
+    "total_pages": 1,
+    "total_invoices": 1,
+    "unassigned_pages": [],
+    "invoices": [
+      {
+        "invoice_index": 1,
+        "pages": [
+          1
+        ],
+        "invoice_data": {
+          "invoice_number": {
+            "value": "EV-2026-1003",
+            "status": "extracted",
+            "evidence": "Invoice Number: EV-2026-1003",
+            "page_number": 1
+          },
+          "invoice_date": {
+            "value": "2026-10-08",
+            "status": "extracted",
+            "evidence": "Invoice Date: 2026-10-08",
+            "page_number": 1
+          },
+          "vendor_name": {
+            "value": "Cedar Skills Academy",
+            "status": "extracted",
+            "evidence": "Bill To: Cedar Skills Academy",
+            "page_number": 1
+          },
+          "customer_name": {
+            "value": "Bill To",
+            "status": "extracted",
+            "evidence": "Bill To: Cedar Skills Academy",
+            "page_number": 1
+          },
+          "subtotal": {
+            "value": null,
+            "status": "missing",
+            "evidence": null,
+            "page_number": null
+          },
+          "tax": {
+            "value": null,
+            "status": "missing",
+            "evidence": null,
+            "page_number": null
+          },
+          "total": {
+            "value": null,
+            "status": "missing",
+            "evidence": null,
+            "page_number": null
+          },
+          "currency": {
+            "value": "INR",
+            "status": "extracted",
+            "evidence": "Currency: INR",
+            "page_number": 1
+          },
+          "due_date": {
+            "value": "2026-11-07",
+            "status": "extracted",
+            "evidence": "Due Date: 2026-11-07",
+            "page_number": 1
+          }
+        },
+        "validation_errors": []
+      }
+    ]
+  }
+}
