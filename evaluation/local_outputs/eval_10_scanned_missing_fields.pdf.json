@@ -1,0 +1,92 @@
+{
+  "filename": "eval_10_scanned_missing_fields.pdf",
+  "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+  "provider": "local llama.cpp CPU",
+  "seconds": 78.44,
+  "correct_fields": 7,
+  "field_checks": {
+    "invoice_number": true,
+    "invoice_date": true,
+    "vendor_name": false,
+    "customer_name": false,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "currency": true,
+    "due_date": true
+  },
+  "actual_response": {
+    "filename": "eval_10_scanned_missing_fields.pdf",
+    "total_pages": 1,
+    "total_invoices": 1,
+    "unassigned_pages": [],
+    "invoices": [
+      {
+        "invoice_index": 1,
+        "pages": [
+          1
+        ],
+        "invoice_data": {
+          "invoice_number": {
+            "value": "SC-2026-1010",
+            "status": "extracted",
+            "evidence": "InvoiceNumber:SC-2026-1010",
+            "page_number": 1
+          },
+          "invoice_date": {
+            "value": "2026-10-28",
+            "status": "extracted",
+            "evidence": "InvoiceDate:2026-10-28",
+            "page_number": 1
+          },
+          "vendor_name": {
+            "value": "PioneerCoachingCentre",
+            "status": "extracted",
+            "evidence": "Bill To:PioneerCoachingCentre",
+            "page_number": 1
+          },
+          "customer_name": {
+            "value": "Customer Name",
+            "status": "extracted",
+            "evidence": null,
+            "page_number": null
+          },
+          "subtotal": {
+            "value": "1800.00",
+            "status": "extracted",
+            "evidence": "Subtotal:1800.00",
+            "page_number": 1
+          },
+          "tax": {
+            "value": "324.00",
+            "status": "extracted",
+            "evidence": "GST18%:324.00",
+            "page_number": 1
+          },
+          "total": {
+            "value": "2124.00",
+            "status": "extracted",
+            "evidence": "GRAND TOTAL:2124.00",
+            "page_number": 1
+          },
+          "currency": {
+            "value": "INR",
+            "status": "extracted",
+            "evidence": "Currency:INR",
+            "page_number": 1
+          },
+          "due_date": {
+            "value": null,
+            "status": "missing",
+            "evidence": null,
+            "page_number": null
+          }
+        },
+        "validation_errors": [
+          "customer_name: extracted without supporting evidence.",
+          "Tax evidence does not identify a recognized tax component."
+        ]
+      }
+    ]
+  }
+}
