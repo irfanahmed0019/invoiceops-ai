@@ -47,3 +47,8 @@ Do not run `evaluation/evaluate.py` without first confirming your provider and b
 selected real model and overwrites `evaluation/evaluation_report.json`. The old 90/90 file is preserved
 as `historical_unverified_report.json`, not presented as a newly verified result. The new local model
 is intentionally not called by pytest; those tests use fakes.
+
+For a GitHub checkout, run `python scripts/restore_doc_images.py` to restore the pipeline PNG and
+recorded demo proof from checksum-verified base64 fixtures. They are already present in the ZIP.
+The new real local-model evaluation is 58/90 status+value matches (64.44%); monetary fields are weak.
+This version needs human review and is not ready for unattended financial use.
