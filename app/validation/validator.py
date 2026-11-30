@@ -1,3 +1,4 @@
+
 from decimal import Decimal, InvalidOperation
 
 from app.validation.schemas import InvoiceData, FieldStatus
@@ -9,6 +10,17 @@ def validate_invoice(invoice: InvoiceData) -> list[str]:
     subtotal = invoice.subtotal
     tax = invoice.tax
     total = invoice.total
+
+    # A status is part of the data contract, not a substitute for a value.
+    for name in invoice.__class__.model_fields:
+        field = getattr(invoice, name)
+        if field.status != FieldStatus.EXTRACTED and field.value is not None:
+            errors.append(f"{name}: missing or ambiguous fields must have a null value.")
+        if field.status == FieldStatus.EXTRACTED and name not in {"subtotal", "tax", "total"}:
+            if field.value is None:
+                errors.append(f"{name}: marked extracted but has no value.")
+            if not field.evidence:
+                errors.append(f"{name}: extracted without supporting evidence.")
 
     # Check financial fields individually
     financial_fields = {
@@ -51,6 +63,9 @@ def validate_invoice(invoice: InvoiceData) -> list[str]:
                 "so the totals could not be checked."
             )
         else:
+            if not all(v.is_finite() for v in (subtotal_value, tax_value, total_value)):
+                errors.append("Financial amounts must be finite numbers.")
+                return errors
             calculated_total = subtotal_value + tax_value
 
             if calculated_total != total_value:
