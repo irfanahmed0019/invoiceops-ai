@@ -13,11 +13,11 @@ load_dotenv()
 
 api_key = os.getenv("SARVAM_API_KEY")
 
-if not api_key:
+if not api_key and os.getenv("INVOICE_PROVIDER", "sarvam") != "local":
     raise RuntimeError("SARVAM_API_KEY is missing from .env")
 
 # Initialize Sarvam client
-client = SarvamAI(api_subscription_key=api_key)
+client = SarvamAI(api_subscription_key=api_key) if api_key else None
 
 
 # Bounded wait for the provider. Configurable; the SDK default would wait much longer.
@@ -69,6 +69,12 @@ def _parse_reply(response_text: str) -> InvoiceData:
 
 
 def extract_invoice_data(document_text: str) -> InvoiceData:
+    if os.getenv("INVOICE_PROVIDER", "sarvam") == "local":
+        from app.extraction.local_extractor import extract_local
+        try:
+            return extract_local(document_text)
+        except Exception as exc:
+            raise _classify_call_error(exc) from exc
 
     prompt = f"""
     You are an intelligent invoice data extraction system.
