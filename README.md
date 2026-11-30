@@ -19,7 +19,7 @@ pytest tests
 ```
 The HTTP tests replace the LLM call with a stub, so they test upload handling, not extraction quality. Real extraction needs `SARVAM_API_KEY` and uses Sarvam credits.
 
-See docs/TEST_RECORD.md for what was verified, what failed and what is still unverified.
+See docs/TEST_RECORD.md for historical checks. Current Problem 5 work and limits are in docs/EVALUATION.md.
 
 ## What is in this repo / what is not
 Included: app/, tests/, evaluation/, docs/, the synthetic evaluation PDFs stored as checksum-verified base64 text in fixtures/ (restored to InvoiceOpsAI_eval_pack/pdfs/ by `python scripts/restore_eval_pdfs.py`; the tests and conftest do it automatically; the two scanned PDFs stay image-only), requirements, .env.example.
@@ -27,3 +27,23 @@ Left out on purpose: `.env` and any keys; the original `samples/` folder (it may
 
 ## Verification status (see docs/TEST_RECORD.md)
 `pytest tests` passed 62/62 (24 original + 38 added offline) on a clean install, with the AI call stubbed or faked; see docs/TEST_RECORD.md. Real AI extraction was seen working on one synthetic invoice before the fixes (2 live calls); it was not re-run after the fixes. The 10-document evaluation in evaluation/evaluation_report.json (90/90) was not re-run by the tester. Real multi-page extraction is unverified.
+
+
+Note: this ZIP also contains samples/ (may hold real invoices, keep private) and the root manual scripts (they call providers). The GitHub copy leaves them out.
+
+
+## Problem 5 submission map
+
+- Modular API: `app/api`, `app/extraction`, `app/services`, `app/validation`.
+- Setup: above. Optional no-billing CPU model: `docs/LOCAL_MODEL.md`. Sarvam remains the default.
+- Swagger/OpenAPI: `/docs`, `/openapi.json`; request and status reference in `docs/API.md`.
+- Ten fictional documents: `InvoiceOpsAI_eval_pack/pdfs` after restore; expected fields in
+  `evaluation/ground_truth.json`; actual local model outputs in `evaluation/local_outputs/`.
+- Diagram: `docs/ARCHITECTURE.md` and `docs/architecture.png`.
+- Decisions: `docs/TECHNICAL_DECISIONS.md`. Evaluation and limitations: `docs/EVALUATION.md`.
+- Demonstration: `docs/demo/`. Local real-model evidence is distinct from offline tests and historical Sarvam tests.
+
+Do not run `evaluation/evaluate.py` without first confirming your provider and billing. It calls the
+selected real model and overwrites `evaluation/evaluation_report.json`. The old 90/90 file is preserved
+as `historical_unverified_report.json`, not presented as a newly verified result. The new local model
+is intentionally not called by pytest; those tests use fakes.
