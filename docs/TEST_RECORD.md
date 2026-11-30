@@ -8,7 +8,7 @@ Real Sarvam provider calls made: 2 (before-fixes run, eval_01_clean_modern.pdf, 
 |---|---|---|---|
 | 1 | Fresh install fails: requirements.txt pins versions not on PyPI (annotated-doc==0.0.7, pymupdf==2.2, pymupdf4llm==2.2); sarvamai missing | New minimal requirements.txt with version floors, sarvamai added | Clean venv install succeeded |
 | 2 | App import fails: pymupdf4llm.ocr not available (pymupdf4llm 2.0 on the index installs no module) | OCR now calls rapidocr-onnxruntime directly | Real OCR of both scanned eval PDFs works locally (tests/test_ocr.py) |
-| 3 | No API logging | Logging added (upload, rejection reason, processing, errors). No file contents or invoice values logged | tests + log lines seen in live uvicorn run |
+| 3 | No API logging | Logging added (upload, rejection reason, processing, errors). No file contents, invoice values or client file names logged (a test checks the file name stays out) | tests + log lines seen in live uvicorn run |
 | 4 | Non-numeric amount ("abc") crashes validator (uncaught InvalidOperation, 500) | Reported as a validation error message | tests/test_validator_edge.py |
 | 5 | 0-byte upload returned 400, checklist says empty PDF = 422 | 0-byte now 422 "Uploaded file is empty." (valid zero-page PDF was already 422) | live curl + test |
 | 6 | Swagger showed only 200/422 | 400/413/415/422/500 documented | docs page |
@@ -49,7 +49,7 @@ The repo copy excludes samples/ (possible real invoices), `.env`, and the root m
 
 Focused extraction submission, no RAG features. Added actual source-quote page verification, all-field
 status/evidence checks, finite-number protection and issue-count logging. Default Sarvam adapter is
-preserved, optional local CPU model uses loopback only. 68 offline tests pass. Real Qwen local inference
+preserved, optional local CPU model uses loopback only. 71 offline tests pass (run from a fresh clone, Python 3.10). Real Qwen local inference
 on ten fictional PDFs: 58/90 status+value matches, 64.44%; limitations and actual outputs are in the
 current evaluation report. No new Sarvam/provider calls. This low score is not presented as production
 accuracy. Diagram and real HTTP demo are supplied separately.

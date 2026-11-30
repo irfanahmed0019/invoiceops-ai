@@ -133,3 +133,16 @@ def test_health_endpoint_ok():
     assert res.status_code == 200
     assert res.json() == {"status": "ok"}
     assert len(llm_calls) == before
+
+
+def test_logging_never_contains_client_filename(stub_llm, caplog):
+    # file names can identify a person or company, so they must stay out of the logs
+    with caplog.at_level(logging.DEBUG, logger="invoiceops"):
+        post("secret_client_name.txt", b"hello", "text/plain")
+        post("secret_client_name.pdf", (PACK / "eval_01_clean_modern.pdf").read_bytes())
+    assert "secret_client_name" not in caplog.text
+
+
+def test_uppercase_pdf_extension_is_accepted(stub_llm):
+    r = post("INVOICE.PDF", (PACK / "eval_01_clean_modern.pdf").read_bytes())
+    assert r.status_code == 200

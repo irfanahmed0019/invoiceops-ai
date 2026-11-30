@@ -8,6 +8,14 @@ unattended financial use.
 
 **Live API docs:** https://invoiceops-ai.onrender.com/docs (health check: https://invoiceops-ai.onrender.com/health)
 
+## At a glance
+
+- **What it does:** PDF in, validated JSON out. Missing or unclear fields are returned as `missing` or `ambiguous`, not guessed.
+- **Measured result:** 58 of 90 fields correct (64.44%) on 10 synthetic invoices with the local Qwen2.5-0.5B model. Sarvam accuracy is unverified because no Sarvam run was made.
+- **Tests:** 71 offline tests pass with a stubbed model, plus a compile check. CI runs both and builds the Docker image.
+- **Known weak spots:** subtotal, tax and total are the least reliable fields, and scanned pages are slow. See [Known limitations](#known-limitations).
+- **Where to look first:** [Architecture](docs/ARCHITECTURE.md), [Evaluation](docs/EVALUATION.md), [Requirements mapping](docs/REQUIREMENTS_MAPPING.md).
+
 ## Contents
 
 1. [Architecture](#architecture)
@@ -113,7 +121,7 @@ Response shape (two of the nine fields shown):
 
 Status codes: 200, 400, 413, 415, 422, 429, 502, 504, 500. **[Click here for the full API reference](docs/API.md).**
 
-Tests: `pytest tests` runs 68 offline tests. They fake the model, so they check upload handling,
+Tests: `pytest tests` runs 71 offline tests. They fake the model, so they check upload handling,
 parsing and validation, not extraction quality. No API key or paid call is needed.
 
 ## Technical decisions

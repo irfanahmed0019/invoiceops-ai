@@ -30,13 +30,13 @@ MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
     },
 )
 async def extract_invoice(file: UploadFile = File(...)):
-    # logs never hold file contents or invoice values (privacy).
-    # the filename is logged with %r so weird characters get escaped
-    logger.info("Upload received: filename=%r", file.filename)
+    # logs never hold file contents, invoice values or the client's file name
+    # (names like "acme_invoice_march.pdf" can identify people or companies).
+    logger.info("Upload received")
 
     # only .pdf names are allowed
     if Path(file.filename or "").suffix.lower() != ".pdf":
-        logger.warning("Rejected (415): unsupported extension filename=%r", file.filename)
+        logger.warning("Rejected (415): unsupported extension")
         raise HTTPException(
             status_code=415,
             detail="Only PDF files are supported."

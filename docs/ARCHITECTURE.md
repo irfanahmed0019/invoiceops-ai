@@ -22,4 +22,4 @@ flowchart TD
 The local model uses a manually started loopback-only llama.cpp server. It does not download a model
 or fall back to a cloud provider. Sarvam remains the default. A successful HTTP response can still
 contain validation errors that need review. Warnings do not automatically correct model values.
-Logging records processing stages and issue counts, never document contents.
+Logging records processing stages, sizes and issue counts. It never records document contents, invoice values or the uploaded file name.

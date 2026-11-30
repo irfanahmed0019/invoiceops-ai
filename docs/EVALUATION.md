@@ -34,7 +34,7 @@ The checked-in historical 90/90 report was not rerun or verified and is named
 `historical_unverified_report.json` to avoid confusing it with this result. Two historical Sarvam calls
 on one invoice preceded the fixes; they establish neither current accuracy nor ten-document coverage.
 
-Offline regression tests: **68 passed**, one dependency warning. These include real OCR, upload errors,
+Offline regression tests: **71 passed**, one dependency warning. These include real OCR, upload errors,
 strict totals, status consistency, missing evidence, fabricated quote detection, parsing failures,
 timeouts/rate limits and local adapter branches. Their model calls are faked. They do not prove model
 quality. `docs/demo/runtime.txt` records a separate real local HTTP run, including bad input and a
