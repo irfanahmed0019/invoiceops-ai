@@ -5,13 +5,14 @@ from app.validation.schemas import InvoiceData, FieldStatus
 
 
 def validate_invoice(invoice: InvoiceData) -> list[str]:
+    # returns a list of problems. empty list means the invoice looks fine
     errors = []
 
     subtotal = invoice.subtotal
     tax = invoice.tax
     total = invoice.total
 
-    # A status is part of the data contract, not a substitute for a value.
+    # the status and the value must agree with each other
     for name in invoice.__class__.model_fields:
         field = getattr(invoice, name)
         if field.status != FieldStatus.EXTRACTED and field.value is not None:
@@ -22,7 +23,7 @@ def validate_invoice(invoice: InvoiceData) -> list[str]:
             if not field.evidence:
                 errors.append(f"{name}: extracted without supporting evidence.")
 
-    # Check financial fields individually
+    # money fields get their own checks
     financial_fields = {
         "Subtotal": subtotal,
         "Tax": tax,
@@ -43,7 +44,7 @@ def validate_invoice(invoice: InvoiceData) -> list[str]:
                     f"{name} is extracted without supporting evidence."
                 )
 
-    # Check mathematical consistency
+    # do the maths: subtotal + tax should equal total
     if (
         subtotal.status == FieldStatus.EXTRACTED
         and tax.status == FieldStatus.EXTRACTED
@@ -63,6 +64,7 @@ def validate_invoice(invoice: InvoiceData) -> list[str]:
                 "so the totals could not be checked."
             )
         else:
+            # nan and infinity would break the maths
             if not all(v.is_finite() for v in (subtotal_value, tax_value, total_value)):
                 errors.append("Financial amounts must be finite numbers.")
                 return errors
@@ -75,8 +77,8 @@ def validate_invoice(invoice: InvoiceData) -> list[str]:
                     f"but extracted total is {total_value}."
                 )
 
-            # Not errors: credit notes and zero-value invoices can be valid.
-            # Flagged for human review only.
+            # these are warnings only. credit notes and zero invoices can be real,
+            # so a person should look at them
             if tax_value < 0 or subtotal_value < 0 or total_value < 0:
                 errors.append(
                     "Warning: negative amount found. This can be a valid "
@@ -88,7 +90,7 @@ def validate_invoice(invoice: InvoiceData) -> list[str]:
                     "review manually."
                 )
 
-    # Check whether subtotal evidence supports the field
+    # does the quote really talk about a subtotal?
     if (
         subtotal.status == FieldStatus.EXTRACTED
         and subtotal.evidence
@@ -108,7 +110,7 @@ def validate_invoice(invoice: InvoiceData) -> list[str]:
                 "a subtotal or taxable value."
             )
 
-    # Check whether tax evidence supports the field
+    # does the quote really talk about a tax?
     if (
         tax.status == FieldStatus.EXTRACTED
         and tax.evidence
