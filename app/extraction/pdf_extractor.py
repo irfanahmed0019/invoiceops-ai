@@ -4,24 +4,29 @@ import logging
 
 logger = logging.getLogger(__name__)
 
+# the ocr engine is slow to load, so we build it once and reuse it
 _ocr_engine = None
 
 
 def _ocr_page(page, dpi: int = 300) -> str:
-    """OCR one page with RapidOCR (rapidocr-onnxruntime), return text."""
+    """OCR one page with RapidOCR and return the text."""
     global _ocr_engine
     if _ocr_engine is None:
+        # imported here so digital pdfs never pay the loading cost
         from rapidocr_onnxruntime import RapidOCR
         _ocr_engine = RapidOCR()
 
+    # turn the page into an image first, ocr reads images
     pixmap = page.get_pixmap(dpi=dpi)
     result, _ = _ocr_engine(pixmap.tobytes("png"))
 
     if not result:
         return ""
 
-    # result items: [box, text, confidence]; sort top-to-bottom, left-to-right
+    # each item is [box, text, confidence]. sort top to bottom, then left to right
     items = sorted(result, key=lambda r: (round(r[0][0][1] / 12), r[0][0][0]))
+
+    # glue words on the same row back into one line
     lines, current, current_key = [], [], None
     for box, text, _conf in items:
         key = round(box[0][1] / 12)
@@ -36,12 +41,7 @@ def _ocr_page(page, dpi: int = 300) -> str:
 
 
 def extract_pdf_text(pdf_path: str | Path) -> list[dict]:
-    """
-    Extract text from every PDF page.
-    Use native extraction for digital pages
-    and RapidOCR for scanned pages.
-    """
-
+    """Get the text of every page. Native text for digital pages, OCR for scans."""
     pdf_path = Path(pdf_path)
 
     if not pdf_path.exists():
@@ -52,11 +52,9 @@ def extract_pdf_text(pdf_path: str | Path) -> list[dict]:
 
     try:
         with pymupdf.open(pdf_path) as document:
-
+            # we can't read locked pdfs
             if document.is_encrypted:
-                raise ValueError(
-                    "Password-protected PDFs are unsupported."
-                )
+                raise ValueError("Password-protected PDFs are unsupported.")
 
             if len(document) == 0:
                 raise ValueError("PDF contains no pages.")
@@ -64,33 +62,28 @@ def extract_pdf_text(pdf_path: str | Path) -> list[dict]:
             extracted_pages = []
 
             for page_number, page in enumerate(document, start=1):
-
-                # First try native PDF text extraction
+                # try the normal text layer first, it is fast and exact
                 text = page.get_text("text").strip()
                 extraction_method = "native"
 
-                # If no selectable text exists, use RapidOCR
+                # nothing selectable means a scan, so fall back to ocr
                 if not text:
                     try:
                         text = _ocr_page(page).strip()
                         extraction_method = "rapidocr"
-
                     except Exception as exc:
                         raise RuntimeError(
-                            f"RapidOCR failed on page "
-                            f"{page_number}: {exc}"
+                            f"RapidOCR failed on page {page_number}: {exc}"
                         ) from exc
 
                 extracted_pages.append({
                     "page_number": page_number,
                     "text": text,
                     "has_text": bool(text),
-                    "extraction_method": extraction_method
+                    "extraction_method": extraction_method,
                 })
 
             return extracted_pages
 
     except pymupdf.FileDataError as exc:
-        raise ValueError(
-            "Invalid or corrupted PDF file."
-        ) from exc
+        raise ValueError("Invalid or corrupted PDF file.") from exc
