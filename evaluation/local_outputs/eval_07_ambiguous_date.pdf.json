@@ -1,0 +1,93 @@
+{
+  "filename": "eval_07_ambiguous_date.pdf",
+  "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+  "provider": "local llama.cpp CPU",
+  "seconds": 80.35,
+  "correct_fields": 4,
+  "field_checks": {
+    "invoice_number": true,
+    "invoice_date": false,
+    "vendor_name": true,
+    "customer_name": true,
+    "subtotal": false,
+    "tax": false,
+    "total": false,
+    "currency": true,
+    "due_date": false
+  },
+  "actual_response": {
+    "filename": "eval_07_ambiguous_date.pdf",
+    "total_pages": 1,
+    "total_invoices": 1,
+    "unassigned_pages": [],
+    "invoices": [
+      {
+        "invoice_index": 1,
+        "pages": [
+          1
+        ],
+        "invoice_data": {
+          "invoice_number": {
+            "value": "EV-2026-1007",
+            "status": "extracted",
+            "evidence": "Invoice Number: EV-2026-1007",
+            "page_number": 1
+          },
+          "invoice_date": {
+            "value": "10/11/2026",
+            "status": "extracted",
+            "evidence": "Invoice Date: 10/11/2026",
+            "page_number": 1
+          },
+          "vendor_name": {
+            "value": "Summit Electrical Supplies",
+            "status": "extracted",
+            "evidence": "SUMMIT ELECTRICAL SUPPLIES",
+            "page_number": 1
+          },
+          "customer_name": {
+            "value": "Metro Technical Institute",
+            "status": "extracted",
+            "evidence": "Bill To: Metro Technical Institute",
+            "page_number": 1
+          },
+          "subtotal": {
+            "value": "description",
+            "status": "extracted",
+            "evidence": "Description",
+            "page_number": 1
+          },
+          "tax": {
+            "value": "description",
+            "status": "extracted",
+            "evidence": "Description",
+            "page_number": 1
+          },
+          "total": {
+            "value": "description",
+            "status": "extracted",
+            "evidence": "Description",
+            "page_number": 1
+          },
+          "currency": {
+            "value": "INR",
+            "status": "extracted",
+            "evidence": "Currency: INR",
+            "page_number": 1
+          },
+          "due_date": {
+            "value": "11/10/2026",
+            "status": "extracted",
+            "evidence": "Revised Invoice Date: 11/10/2026",
+            "page_number": 1
+          }
+        },
+        "validation_errors": [
+          "Subtotal, tax or total is not a valid number, so the totals could not be checked.",
+          "Subtotal evidence does not clearly identify a subtotal or taxable value.",
+          "Tax evidence does not identify a recognized tax component."
+        ]
+      }
+    ]
+  }
+}
