@@ -29,7 +29,7 @@ unattended financial use.
 9. [Troubleshooting](#troubleshooting)
 10. [Local model](#local-model)
 11. [Known limitations](#known-limitations)
-12. [Development approach and AI tool usage](#development-approach-and-ai-tool-usage)
+12. [Development approach and AI tool disclosure](#development-approach-and-ai-tool-disclosure)
 13. [All docs](#all-docs)
 
 ## Architecture
@@ -228,34 +228,11 @@ option, not a replacement for Sarvam, and it is small and inaccurate on some fie
 `.env`, real sample invoices and manual provider scripts are not in the repo. The synthetic PDFs are
 stored as checksum-verified base64 in `fixtures/`.
 
-## Development approach and AI tool usage
+## Development approach and AI tool disclosure
 
-Both projects were developed within the 2-3 day assessment timeline. I prioritised building functional applications that addressed the core requirements while keeping the architecture modular and the implementation practical.
+I built this within the 2 to 3 day assessment window. I used ChatGPT as a step-by-step assistant. I gave it the context, it wrote code, and I read every part, questioned it, suggested better methods and applied them. I chose a chat assistant over a tool that writes everything at once because I wanted to understand what I was building. The engineering decisions were mine. Some areas remain open, and they are listed under Known limitations.
 
-I used AI coding assistants as development tools to accelerate research, explore implementation approaches, assist with debugging, review code, and improve documentation. This helped me work more efficiently within the available time.
-
-However, AI-generated suggestions and code were not treated as automatically correct. I reviewed the proposed implementations, checked them against the project requirements, tested important functionality, and made the final decisions about architecture, technology choices, and implementation trade-offs.
-
-My responsibilities included:
-
-- Understanding the problem statements and translating requirements into application features.
-- Selecting the technologies and designing the processing pipelines.
-- Reviewing and adapting AI-assisted implementation suggestions.
-- Testing functionality, identifying failures, and addressing issues.
-- Evaluating results and documenting limitations.
-- Deciding which improvements were practical within the assessment timeline.
-
-Given the limited development time, some areas remain open for improvement. These are documented alongside possible future enhancements.
-
-My approach was to use AI to improve development speed while retaining responsibility for the engineering decisions, implementation quality, and final results.
-
-**Decisions specific to InvoiceOps AI.**
-
-- **PDF extraction and OCR fallback:** PyMuPDF reads selectable text and keeps page numbers. RapidOCR runs only on pages with no native text, so scans still work and normal PDFs stay fast.
-- **LLM extraction:** Sarvam is the default provider. An optional local Qwen2.5-0.5B model (llama.cpp) lets me measure accuracy without paid calls. Calls have a timeout and no automatic retries.
-- **Pydantic validation:** every field has a value, a status (`extracted`, `missing`, `ambiguous`), an evidence quote and a page number. Missing values are `null`, not guessed text.
-- **Evidence checking:** each evidence quote is searched in the page text, and unverified quotes are flagged. Amounts are checked with `Decimal` (subtotal + tax = total, no rounding tolerance).
-- **Field-level accuracy:** `evaluation/evaluate.py` scores each field against ground truth. The measured local-model result is 58 of 90 fields (64.44%). Sarvam accuracy is unverified. Where the model was wrong I kept the score instead of cleaning the output.
+Project decisions: PyMuPDF for text with RapidOCR only for pages without text, Pydantic for the response shape, evidence quotes checked against the page text, and exact `Decimal` arithmetic on amounts. Accuracy is scored per field (58 of 90 with the local model, Sarvam unverified).
 
 ## All docs
 
