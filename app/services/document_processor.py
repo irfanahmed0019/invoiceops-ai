@@ -67,32 +67,17 @@ def process_document(pdf_path: str | Path) -> dict:
 
         invoice = extract_invoice_data(invoice_data["text"])
 
-        # Step 4: Map and verify evidence page numbers
+        # Locate every evidence quote ourselves, even when the model supplied a page.
+        # A plausible page number is not proof that a quote exists there.
+        evidence_errors = []
         for field_name in invoice.__class__.model_fields:
-
             field = getattr(invoice, field_name)
+            if field.status == "extracted":
+                field.page_number = find_evidence_page(field.evidence, invoice_data["pages"], pages)
+                if field.evidence and field.page_number is None:
+                    evidence_errors.append(f"{field_name}: evidence quote was not found in the source text.")
 
-            if field.status == "extracted" and field.evidence:
-
-                # First try the page number supplied by Sarvam
-                if field.page_number is not None:
-                    local_page = field.page_number
-
-                    if 1 <= local_page <= len(invoice_data["pages"]):
-                        field.page_number = invoice_data["pages"][local_page - 1]
-                    else:
-                        field.page_number = None
-
-                # Search original pages if page number is missing
-                if field.page_number is None:
-                    field.page_number = find_evidence_page(
-                        field.evidence,
-                        invoice_data["pages"],
-                        pages
-                    )
-
-        # Step 5: Financial validation
-        validation_errors = validate_invoice(invoice)
+        validation_errors = validate_invoice(invoice) + evidence_errors
 
         # Step 6: Store result
         results.append({
