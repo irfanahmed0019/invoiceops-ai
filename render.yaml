@@ -1,0 +1,11 @@
+# render blueprint: free plan, builds from the Dockerfile
+services:
+  - type: web
+    name: invoiceops-ai
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      # set this value in the render dashboard, never commit it
+      - key: SARVAM_API_KEY
+        sync: false
