@@ -1,5 +1,9 @@
 # Extraction pipeline
 
+![InvoiceOps pipeline](assets/invoiceops-architecture.png)
+
+The diagram above is the short version. The Mermaid source below shows the same flow in more detail.
+
 ```mermaid
 flowchart TD
     A[PDF multipart upload] --> B[Extension, 10 MB, PDF signature checks]
