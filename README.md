@@ -22,6 +22,10 @@ FastAPI, PyMuPDF, RapidOCR, Pydantic, Sarvam (`sarvamai`), llama.cpp (optional),
 
 ## Pipeline
 
+![InvoiceOps pipeline](docs/assets/invoiceops-architecture.png)
+
+Editable source:
+
 ```mermaid
 flowchart TD
     A[PDF upload] --> B[Extension, 10 MiB, PDF signature checks]
@@ -128,4 +132,4 @@ stored as checksum-verified base64 in `fixtures/`.
 [API](docs/API.md), [Architecture](docs/ARCHITECTURE.md), [Technical decisions](docs/TECHNICAL_DECISIONS.md),
 [Evaluation](docs/EVALUATION.md), [Requirements mapping](docs/REQUIREMENTS_MAPPING.md),
 [Troubleshooting](docs/TROUBLESHOOTING.md), [Local model](docs/LOCAL_MODEL.md),
-[Test record](docs/TEST_RECORD.md), [Demo run](docs/demo/).
+[Test record](docs/TEST_RECORD.md), [Demo](docs/DEMO.md), [Samples](docs/SAMPLES.md).
