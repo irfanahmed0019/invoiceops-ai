@@ -1,0 +1,92 @@
+{
+  "filename": "eval_08_multi_tax.pdf",
+  "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+  "provider": "local llama.cpp CPU",
+  "seconds": 99.31,
+  "correct_fields": 6,
+  "field_checks": {
+    "invoice_number": true,
+    "invoice_date": true,
+    "vendor_name": true,
+    "customer_name": true,
+    "subtotal": false,
+    "tax": false,
+    "total": false,
+    "currency": true,
+    "due_date": true
+  },
+  "actual_response": {
+    "filename": "eval_08_multi_tax.pdf",
+    "total_pages": 1,
+    "total_invoices": 1,
+    "unassigned_pages": [],
+    "invoices": [
+      {
+        "invoice_index": 1,
+        "pages": [
+          1
+        ],
+        "invoice_data": {
+          "invoice_number": {
+            "value": "EV-2026-1008",
+            "status": "extracted",
+            "evidence": "Invoice Number: EV-2026-1008",
+            "page_number": 1
+          },
+          "invoice_date": {
+            "value": "2026-10-22",
+            "status": "extracted",
+            "evidence": "Invoice Date: 2026-10-22",
+            "page_number": 1
+          },
+          "vendor_name": {
+            "value": "COASTAL LEARNING SUPPLIES",
+            "status": "extracted",
+            "evidence": "COASTAL LEARNING SUPPLIES",
+            "page_number": 1
+          },
+          "customer_name": {
+            "value": "BrightPath Polytechnic",
+            "status": "extracted",
+            "evidence": "Bill To: BrightPath Polytechnic",
+            "page_number": 1
+          },
+          "subtotal": {
+            "value": ">$4,000.00",
+            "status": "extracted",
+            "evidence": "Gross Amount: 4,000.00",
+            "page_number": 1
+          },
+          "tax": {
+            "value": ">$10,000.00",
+            "status": "extracted",
+            "evidence": "Taxable Value: 10000.00",
+            "page_number": 1
+          },
+          "total": {
+            "value": "$11,800.00",
+            "status": "extracted",
+            "evidence": "GRAND TOTAL: INR 11800.00",
+            "page_number": 1
+          },
+          "currency": {
+            "value": "INR",
+            "status": "extracted",
+            "evidence": "Currency: INR",
+            "page_number": 1
+          },
+          "due_date": {
+            "value": "2026-11-21",
+            "status": "extracted",
+            "evidence": "Due Date: 2026-11-21",
+            "page_number": 1
+          }
+        },
+        "validation_errors": [
+          "Subtotal, tax or total is not a valid number, so the totals could not be checked.",
+          "Subtotal evidence does not clearly identify a subtotal or taxable value."
+        ]
+      }
+    ]
+  }
+}
