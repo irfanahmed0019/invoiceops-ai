@@ -1,0 +1,11 @@
+REAL LOCAL MODEL HTTP DEMO | 30 November 2026
+Qwen2.5-0.5B Q4_K_M, llama.cpp CPU, no cloud/provider calls
+GET /docs -> 200
+POST bad.txt -> 415, 0.01s
+POST fake.pdf -> 400, 0.00s
+POST empty.pdf -> 422, 0.00s
+POST eval_01_clean_modern.pdf -> 200, 87.60s
+invoice_number=EV-2026-1001
+total=:14750.00
+review_issues=1
+Subtotal, tax or total is not a valid number, so the totals could not be checked.
