@@ -1,0 +1,92 @@
+{
+  "filename": "eval_02_compact.pdf",
+  "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+  "provider": "local llama.cpp CPU",
+  "seconds": 81.48,
+  "correct_fields": 6,
+  "field_checks": {
+    "invoice_number": true,
+    "invoice_date": true,
+    "vendor_name": true,
+    "customer_name": true,
+    "subtotal": false,
+    "tax": false,
+    "total": false,
+    "currency": true,
+    "due_date": true
+  },
+  "actual_response": {
+    "filename": "eval_02_compact.pdf",
+    "total_pages": 1,
+    "total_invoices": 1,
+    "unassigned_pages": [],
+    "invoices": [
+      {
+        "invoice_index": 1,
+        "pages": [
+          1
+        ],
+        "invoice_data": {
+          "invoice_number": {
+            "value": "EV-2026-1002",
+            "status": "extracted",
+            "evidence": "Invoice Number: EV-2026-1002",
+            "page_number": 1
+          },
+          "invoice_date": {
+            "value": "2026-10-05",
+            "status": "extracted",
+            "evidence": "Invoice Date: 2026-10-05",
+            "page_number": 1
+          },
+          "vendor_name": {
+            "value": "Maple Office Mart",
+            "status": "extracted",
+            "evidence": "MAPLE OFFICE MART",
+            "page_number": 1
+          },
+          "customer_name": {
+            "value": "Northstar Training Centre",
+            "status": "extracted",
+            "evidence": "Bill To: Northstar Training Centre",
+            "page_number": 1
+          },
+          "subtotal": {
+            "value": "][4800.00",
+            "status": "extracted",
+            "evidence": "Subtotal: 4800.00",
+            "page_number": 1
+          },
+          "tax": {
+            "value": "][864.00",
+            "status": "extracted",
+            "evidence": "GST 18%: 864.00",
+            "page_number": 1
+          },
+          "total": {
+            "value": "][5664.00",
+            "status": "extracted",
+            "evidence": "GRAND TOTAL: INR 5664.00",
+            "page_number": 1
+          },
+          "currency": {
+            "value": "INR",
+            "status": "extracted",
+            "evidence": "Currency: INR",
+            "page_number": 1
+          },
+          "due_date": {
+            "value": null,
+            "status": "missing",
+            "evidence": null,
+            "page_number": null
+          }
+        },
+        "validation_errors": [
+          "Subtotal, tax or total is not a valid number, so the totals could not be checked.",
+          "Tax evidence does not identify a recognized tax component."
+        ]
+      }
+    ]
+  }
+}
