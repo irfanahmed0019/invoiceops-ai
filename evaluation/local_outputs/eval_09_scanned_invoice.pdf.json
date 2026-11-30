@@ -1,0 +1,89 @@
+{
+  "filename": "eval_09_scanned_invoice.pdf",
+  "model": "Qwen2.5-0.5B-Instruct Q4_K_M",
+  "provider": "local llama.cpp CPU",
+  "seconds": 87.34,
+  "correct_fields": 7,
+  "field_checks": {
+    "invoice_number": true,
+    "invoice_date": true,
+    "vendor_name": false,
+    "customer_name": false,
+    "subtotal": true,
+    "tax": true,
+    "total": true,
+    "currency": true,
+    "due_date": true
+  },
+  "actual_response": {
+    "filename": "eval_09_scanned_invoice.pdf",
+    "total_pages": 1,
+    "total_invoices": 1,
+    "unassigned_pages": [],
+    "invoices": [
+      {
+        "invoice_index": 1,
+        "pages": [
+          1
+        ],
+        "invoice_data": {
+          "invoice_number": {
+            "value": "SC-2026-1009",
+            "status": "extracted",
+            "evidence": "InvoiceNumber:SC-2026-1009",
+            "page_number": 1
+          },
+          "invoice_date": {
+            "value": "2026-10-25",
+            "status": "extracted",
+            "evidence": "InvoiceDate:2026-10-25",
+            "page_number": 1
+          },
+          "vendor_name": {
+            "value": "OAKLINECOMPUTERHOUSE",
+            "status": "extracted",
+            "evidence": "OAKLINECOMPUTERHOUSE",
+            "page_number": 1
+          },
+          "customer_name": {
+            "value": "WestbridgeLearning Centre",
+            "status": "extracted",
+            "evidence": "Bill To:WestbridgeLearning Centre",
+            "page_number": 1
+          },
+          "subtotal": {
+            "value": "6400.00",
+            "status": "extracted",
+            "evidence": "Subtotal:6400.00",
+            "page_number": 1
+          },
+          "tax": {
+            "value": "1152.00",
+            "status": "extracted",
+            "evidence": "IGST18%:1,152.00",
+            "page_number": 1
+          },
+          "total": {
+            "value": "7552.00",
+            "status": "extracted",
+            "evidence": "GRANDTOTAL:7552.00",
+            "page_number": 1
+          },
+          "currency": {
+            "value": "INR",
+            "status": "extracted",
+            "evidence": "Currency:INR",
+            "page_number": 1
+          },
+          "due_date": {
+            "value": "2026-11-09",
+            "status": "extracted",
+            "evidence": "Due Date:2026-11-09",
+            "page_number": 1
+          }
+        },
+        "validation_errors": []
+      }
+    ]
+  }
+}
